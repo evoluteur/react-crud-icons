@@ -1,4 +1,4 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 /*
   ___             _
  | _ \___ __ _ __| |_
@@ -101,23 +101,14 @@ export const sizes = ["tiny", "small", "medium", "large", "big", "huge"];
 export const themes = ["light", "dark", "none"];
 /** Sorted list of all icon names. */
 export const keys = Object.keys(svgPaths).sort();
-const svgCmp = (path, onClick, css) => /*#__PURE__*/_jsx("svg", {
-  className: css,
-  focusable: "false",
-  viewBox: "0 0 24 24",
-  "aria-hidden": "true",
-  role: "presentation",
-  onClick: onClick,
-  children: /*#__PURE__*/_jsx("path", {
-    d: path
-  })
-});
+const cx = (...classes) => classes.filter(Boolean).join(" ");
 export default function Icon({
   id,
   name,
   size = "medium",
   theme = "light",
   tooltip,
+  label,
   disabled = false,
   onClick,
   className
@@ -126,31 +117,88 @@ export default function Icon({
   if (!path) {
     console.error('Invalid icon name "' + name + '".');
   }
+  const clickable = !!onClick;
+  // Clickable icons always need a name; others without a label are decorative.
+  const ariaLabel = label || tooltip || (clickable ? name : undefined);
   if (theme === "none") {
-    return svgCmp(path, onClick, className);
-  }
-  const props = {
-    className: ["crud-icon", size, className, theme, disabled && "disabled"].filter(Boolean).join(" "),
-    "data-id": id || name
-  };
-  if (id) {
-    props.id = id;
-  }
-  if (onClick && !disabled) {
-    props.tabIndex = 0;
-    props.onClick = onClick;
-    props.onKeyUp = evt => {
-      if (evt.key === "Enter") {
-        onClick(evt);
-      }
+    // Raw SVG (no CSS): made keyboard-accessible when clickable.
+    const activate = evt => {
+      if (onClick && !disabled) onClick(evt);
     };
+    return /*#__PURE__*/_jsxs("svg", {
+      className: className,
+      id: id,
+      viewBox: "0 0 24 24",
+      focusable: clickable ? undefined : "false",
+      ...(clickable ? {
+        role: "button",
+        tabIndex: 0,
+        "aria-label": ariaLabel,
+        "aria-disabled": disabled || undefined,
+        onClick: activate,
+        onKeyDown: evt => {
+          if (evt.key === "Enter" || evt.key === " ") {
+            evt.preventDefault();
+            activate(evt);
+          }
+        }
+      } : ariaLabel ? {
+        role: "img",
+        "aria-label": ariaLabel
+      } : {
+        "aria-hidden": true
+      }),
+      children: [ariaLabel && !clickable ? /*#__PURE__*/_jsx("title", {
+        children: ariaLabel
+      }) : null, /*#__PURE__*/_jsx("path", {
+        d: path
+      })]
+    });
   }
-  return /*#__PURE__*/_jsxs("i", {
-    ...props,
-    role: onClick ? "button" : "img",
-    children: [svgCmp(path), tooltip ? /*#__PURE__*/_jsx("div", {
-      role: "tooltip",
+  const css = cx("crud-icon", size, className, theme, disabled && "disabled");
+  const content = /*#__PURE__*/_jsxs(_Fragment, {
+    children: [/*#__PURE__*/_jsx("svg", {
+      viewBox: "0 0 24 24",
+      focusable: "false",
+      "aria-hidden": "true",
+      children: /*#__PURE__*/_jsx("path", {
+        d: path
+      })
+    }), tooltip ?
+    /*#__PURE__*/
+    // Visual only: the same text is the element's accessible label.
+    _jsx("span", {
+      className: "crud-icon-tooltip",
+      "aria-hidden": "true",
       children: tooltip
     }) : null]
+  });
+  if (clickable) {
+    // A native button handles focus, Enter and Space.
+    // Disabled icons use aria-disabled so they stay focusable and keep their tooltip.
+    return /*#__PURE__*/_jsx("button", {
+      type: "button",
+      id: id,
+      "data-id": id || name,
+      className: css,
+      "aria-label": ariaLabel,
+      "aria-disabled": disabled || undefined,
+      onClick: evt => {
+        if (!disabled) onClick(evt);
+      },
+      children: content
+    });
+  }
+  return /*#__PURE__*/_jsx("i", {
+    id: id,
+    "data-id": id || name,
+    className: css,
+    ...(ariaLabel ? {
+      role: "img",
+      "aria-label": ariaLabel
+    } : {
+      "aria-hidden": true
+    }),
+    children: content
   });
 }

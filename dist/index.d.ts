@@ -84,16 +84,22 @@ export interface IconProps {
     size?: IconSize;
     /** Light or dark theme, or "none" for raw SVG (default "light") */
     theme?: IconTheme;
-    /** Tooltip on hover */
+    /** Tooltip on hover and keyboard focus (also used as the accessible label) */
     tooltip?: string;
+    /**
+     * Accessible label read by screen readers.
+     * Defaults to the tooltip; clickable icons fall back to the icon name.
+     * Icons with neither a label nor a tooltip and no onClick are treated as decorative.
+     */
+    label?: string;
     /** Disable click event (icon in grey) */
     disabled?: boolean;
-    /** Callback function triggered when icon is clicked */
+    /** Callback function triggered when icon is clicked (or activated with Enter/Space) */
     onClick?: (event: IconClickEvent) => void;
     /** Extra CSS class */
     className?: string;
 }
 /** Sorted list of all icon names. */
 export declare const keys: IconName[];
-export default function Icon({ id, name, size, theme, tooltip, disabled, onClick, className, }: IconProps): ReactElement;
+export default function Icon({ id, name, size, theme, tooltip, label, disabled, onClick, className, }: IconProps): ReactElement;
 export {};

@@ -11,14 +11,30 @@
   border-radius: 50%;
   box-sizing: border-box;
   cursor: pointer;
+  // reset native <button> styles (clickable icons are buttons)
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  line-height: normal;
+  text-align: left;
+  appearance: none;
   &.disabled {
     cursor: default;
+  }
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    outline: 2px solid #1a73e8;
+    outline-offset: 2px;
   }
   > svg {
     position: relative;
     top: -1px;
   }
-  > div {
+  > .crud-icon-tooltip {
     z-index: 300;
     visibility: hidden;
     opacity: 0;
@@ -27,20 +43,24 @@
     top: 34px;
     left: 0;
     color: white;
-    background-color: grey;
+    background-color: #616161; // 4.5:1+ contrast with white text
     border-radius: 3px;
     font-size: 12px;
     font-style: normal;
   }
-  &:hover {
+  &:hover,
+  &:focus-visible {
     transition: background-color 0.2s linear 0.1s;
-    > div {
+    > .crud-icon-tooltip {
       opacity: 1;
       visibility: visible;
       transition: opacity 0.3s linear 0.3s, visibility 0s linear 0.3s;
     }
   }
   &.dark {
+    &:focus-visible {
+      outline-color: #8ab4f8;
+    }
     &.disabled {
       > svg {
         fill: silver;
@@ -49,7 +69,8 @@
     > svg {
       fill: #fafafa;
     }
-    &:hover:not(.disabled) {
+    &:hover:not(.disabled),
+    &:focus-visible:not(.disabled) {
       background-color: #616161; // #424242;
       > svg {
         fill: white;
@@ -65,13 +86,11 @@
     > svg {
       fill: #424242;
     }
-    &:hover:not(.disabled) {
+    &:hover:not(.disabled),
+    &:focus-visible:not(.disabled) {
       background-color: #eeeeee;
       > svg {
         fill: black;
-      }
-      > div {
-        visibility: visible;
       }
     }
   }
@@ -86,7 +105,7 @@
       @include square(12px);
       top: -4px;
     }
-    > div {
+    > .crud-icon-tooltip {
       top: 30px;
     }
   }
@@ -95,7 +114,7 @@
     > svg {
       @include square(18px);
     }
-    > div {
+    > .crud-icon-tooltip {
       top: 40px;
     }
   }
@@ -104,7 +123,7 @@
     > svg {
       @include square(26px);
     }
-    > div {
+    > .crud-icon-tooltip {
       top: 46px;
     }
   }
@@ -113,7 +132,7 @@
     > svg {
       @include square(42px);
     }
-    > div {
+    > .crud-icon-tooltip {
       top: 60px;
     }
   }
@@ -122,7 +141,7 @@
     > svg {
       @include square(80px);
     }
-    > div {
+    > .crud-icon-tooltip {
       top: 94px;
     }
   }
@@ -131,9 +150,16 @@
     > svg {
       @include square(120px);
     }
-    > div {
+    > .crud-icon-tooltip {
       top: 138px;
       left: 10px;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crud-icon,
+  .crud-icon > .crud-icon-tooltip {
+    transition: none !important;
   }
 }

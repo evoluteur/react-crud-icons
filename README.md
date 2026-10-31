@@ -80,7 +80,8 @@ const ExampleComponent = () => (
 
 Notes:
 
-- Icons only take focus on tab when the "onClick" property is set and they are not disabled.
+- Icons with an "onClick" property render as `<button>` elements: they take focus on tab and respond to Enter and Space. Disabled icons stay focusable (using `aria-disabled`) so their tooltip remains readable.
+- Screen readers announce the `label` (or the `tooltip`). Icons with neither a label, a tooltip, nor an onClick are treated as decorative and hidden from screen readers.
 - The component uses inline SVG for faster display.
 - The package ships both ES module and CommonJS builds. The CSS can also be imported as `react-crud-icons/css`.
 
@@ -102,7 +103,8 @@ const name: IconName = "edit"; // "edti" would be a compile error
 | name      | Possible values: "account", "add", "add2", "alert", "apps", "arrow-left", "arrow-right", "bars", "browse", "calendar", "cards", "check", "chevron-down", "chevron-up", "clone", "close", "collapse", "comment", "comments", "compare", "copy", "dashboard", "delete", "documentation", "dots", "dots-v", "down", "download", "drag", "edit", "error", "expand", "export", "favorite", "filter", "help", "hide", "history", "home", "home-circle", "image", "import", "info", "json", "link", "list", "list-bulleted", "lock", "lock-open", "map-marker", "moon", "paperclip", "pie", "print", "remove", "save", "search", "settings", "show", "sort", "stats", "sun", "treemap", "undo", "up", "upload", "wand". |
 | size      | Possible values: "tiny", "small", "medium", "large", "big", "huge". |
 | theme     | Possible values: "light", "dark". Use theme="none" to display raw SVG without the CSS classes and hover effect.|
-| tooltip   | Tooltip text shown on hover. |
+| tooltip   | Tooltip text shown on hover and keyboard focus (also used as the accessible label). |
+| label     | Accessible label for screen readers. Defaults to the tooltip, then to the icon name for clickable icons. |
 | disabled  | Disable click event (icon in grey). |
 | onClick   | Callback function triggered when icon is clicked. If empty, there will be no hover effect on the icon. |
 | className | Additional CSS class name. |

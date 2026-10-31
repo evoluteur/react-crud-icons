@@ -108,23 +108,14 @@ const sizes = exports.sizes = ["tiny", "small", "medium", "large", "big", "huge"
 const themes = exports.themes = ["light", "dark", "none"];
 /** Sorted list of all icon names. */
 const keys = exports.keys = Object.keys(svgPaths).sort();
-const svgCmp = (path, onClick, css) => /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("svg", {
-  className: css,
-  focusable: "false",
-  viewBox: "0 0 24 24",
-  "aria-hidden": "true",
-  role: "presentation",
-  onClick: onClick,
-  children: /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("path", {
-    d: path
-  }, void 0, false)
-}, void 0, false);
+const cx = (...classes) => classes.filter(Boolean).join(" ");
 function Icon({
   id,
   name,
   size = "medium",
   theme = "light",
   tooltip,
+  label,
   disabled = false,
   onClick,
   className
@@ -133,31 +124,88 @@ function Icon({
   if (!path) {
     console.error('Invalid icon name "' + name + '".');
   }
+  const clickable = !!onClick;
+  // Clickable icons always need a name; others without a label are decorative.
+  const ariaLabel = label || tooltip || (clickable ? name : undefined);
   if (theme === "none") {
-    return svgCmp(path, onClick, className);
-  }
-  const props = {
-    className: ["crud-icon", size, className, theme, disabled && "disabled"].filter(Boolean).join(" "),
-    "data-id": id || name
-  };
-  if (id) {
-    props.id = id;
-  }
-  if (onClick && !disabled) {
-    props.tabIndex = 0;
-    props.onClick = onClick;
-    props.onKeyUp = evt => {
-      if (evt.key === "Enter") {
-        onClick(evt);
-      }
+    // Raw SVG (no CSS): made keyboard-accessible when clickable.
+    const activate = evt => {
+      if (onClick && !disabled) onClick(evt);
     };
+    return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("svg", {
+      className: className,
+      id: id,
+      viewBox: "0 0 24 24",
+      focusable: clickable ? undefined : "false",
+      ...(clickable ? {
+        role: "button",
+        tabIndex: 0,
+        "aria-label": ariaLabel,
+        "aria-disabled": disabled || undefined,
+        onClick: activate,
+        onKeyDown: evt => {
+          if (evt.key === "Enter" || evt.key === " ") {
+            evt.preventDefault();
+            activate(evt);
+          }
+        }
+      } : ariaLabel ? {
+        role: "img",
+        "aria-label": ariaLabel
+      } : {
+        "aria-hidden": true
+      }),
+      children: [ariaLabel && !clickable ? /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("title", {
+        children: ariaLabel
+      }, void 0, false) : null, /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("path", {
+        d: path
+      }, void 0, false)]
+    }, void 0, true);
   }
-  return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("i", {
-    ...props,
-    role: onClick ? "button" : "img",
-    children: [svgCmp(path), tooltip ? /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("div", {
-      role: "tooltip",
+  const css = cx("crud-icon", size, className, theme, disabled && "disabled");
+  const content = /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)(_jsxDevRuntime.Fragment, {
+    children: [/*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("svg", {
+      viewBox: "0 0 24 24",
+      focusable: "false",
+      "aria-hidden": "true",
+      children: /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("path", {
+        d: path
+      }, void 0, false)
+    }, void 0, false), tooltip ?
+    /*#__PURE__*/
+    // Visual only: the same text is the element's accessible label.
+    (0, _jsxDevRuntime.jsxDEV)("span", {
+      className: "crud-icon-tooltip",
+      "aria-hidden": "true",
       children: tooltip
     }, void 0, false) : null]
   }, void 0, true);
+  if (clickable) {
+    // A native button handles focus, Enter and Space.
+    // Disabled icons use aria-disabled so they stay focusable and keep their tooltip.
+    return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("button", {
+      type: "button",
+      id: id,
+      "data-id": id || name,
+      className: css,
+      "aria-label": ariaLabel,
+      "aria-disabled": disabled || undefined,
+      onClick: evt => {
+        if (!disabled) onClick(evt);
+      },
+      children: content
+    }, void 0, false);
+  }
+  return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("i", {
+    id: id,
+    "data-id": id || name,
+    className: css,
+    ...(ariaLabel ? {
+      role: "img",
+      "aria-label": ariaLabel
+    } : {
+      "aria-hidden": true
+    }),
+    children: content
+  }, void 0, false);
 }

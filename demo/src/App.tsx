@@ -218,8 +218,9 @@ function App() {
             </code>
 
             <p>
-              Note: Icons only take focus on tab when the "onClick" property is
-              set and they are not disabled.
+              Note: Icons with an "onClick" property render as buttons: they
+              take focus on tab and respond to Enter and Space. Disabled icons
+              stay focusable so their tooltip remains readable.
             </p>
           </section>
 
@@ -249,7 +250,17 @@ function App() {
                 </tr>
                 <tr>
                   <td>tooltip</td>
-                  <td>Tooltip text shown on hover.</td>
+                  <td>
+                    Tooltip text shown on hover and keyboard focus (also used
+                    as the accessible label).
+                  </td>
+                </tr>
+                <tr>
+                  <td>label</td>
+                  <td>
+                    Accessible label for screen readers. Defaults to the
+                    tooltip, then to the icon name for clickable icons.
+                  </td>
                 </tr>
                 <tr>
                   <td>disabled</td>

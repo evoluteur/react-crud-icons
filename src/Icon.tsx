@@ -18,12 +18,7 @@
 
 */
 
-import type {
-  KeyboardEvent,
-  MouseEvent,
-  HTMLAttributes,
-  ReactElement,
-} from "react";
+import type { KeyboardEvent, MouseEvent, ReactElement } from "react";
 
 // The SVG icons are hand-picked among thousands from https://materialdesignicons.com/
 // The code is partially based on https://medium.com/recraftrelic/building-a-react-component-as-a-npm-module-18308d4ccde9
@@ -167,11 +162,17 @@ export interface IconProps {
   size?: IconSize;
   /** Light or dark theme, or "none" for raw SVG (default "light") */
   theme?: IconTheme;
-  /** Tooltip on hover */
+  /** Tooltip on hover and keyboard focus (also used as the accessible label) */
   tooltip?: string;
+  /**
+   * Accessible label read by screen readers.
+   * Defaults to the tooltip; clickable icons fall back to the icon name.
+   * Icons with neither a label nor a tooltip and no onClick are treated as decorative.
+   */
+  label?: string;
   /** Disable click event (icon in grey) */
   disabled?: boolean;
-  /** Callback function triggered when icon is clicked */
+  /** Callback function triggered when icon is clicked (or activated with Enter/Space) */
   onClick?: (event: IconClickEvent) => void;
   /** Extra CSS class */
   className?: string;
@@ -180,22 +181,8 @@ export interface IconProps {
 /** Sorted list of all icon names. */
 export const keys: IconName[] = (Object.keys(svgPaths) as IconName[]).sort();
 
-const svgCmp = (
-  path: string | undefined,
-  onClick?: (event: IconClickEvent) => void,
-  css?: string,
-): ReactElement => (
-  <svg
-    className={css}
-    focusable="false"
-    viewBox="0 0 24 24"
-    aria-hidden="true"
-    role="presentation"
-    onClick={onClick}
-  >
-    <path d={path}></path>
-  </svg>
-);
+const cx = (...classes: (string | false | null | undefined)[]) =>
+  classes.filter(Boolean).join(" ");
 
 export default function Icon({
   id,
@@ -203,6 +190,7 @@ export default function Icon({
   size = "medium",
   theme = "light",
   tooltip,
+  label,
   disabled = false,
   onClick,
   className,
@@ -211,32 +199,90 @@ export default function Icon({
   if (!path) {
     console.error('Invalid icon name "' + name + '".');
   }
+  const clickable = !!onClick;
+  // Clickable icons always need a name; others without a label are decorative.
+  const ariaLabel = label || tooltip || (clickable ? name : undefined);
+
   if (theme === "none") {
-    return svgCmp(path, onClick, className);
-  }
-  const props: HTMLAttributes<HTMLElement> & { "data-id": string } = {
-    className: ["crud-icon", size, className, theme, disabled && "disabled"]
-      .filter(Boolean)
-      .join(" "),
-    "data-id": id || name,
-  };
-  if (id) {
-    props.id = id;
-  }
-  if (onClick && !disabled) {
-    props.tabIndex = 0;
-    props.onClick = onClick;
-    props.onKeyUp = (evt) => {
-      if (evt.key === "Enter") {
-        onClick(evt);
-      }
+    // Raw SVG (no CSS): made keyboard-accessible when clickable.
+    const activate = (evt: IconClickEvent) => {
+      if (onClick && !disabled) onClick(evt);
     };
+    return (
+      <svg
+        className={className}
+        id={id}
+        viewBox="0 0 24 24"
+        focusable={clickable ? undefined : "false"}
+        {...(clickable
+          ? {
+              role: "button",
+              tabIndex: 0,
+              "aria-label": ariaLabel,
+              "aria-disabled": disabled || undefined,
+              onClick: activate,
+              onKeyDown: (evt: KeyboardEvent<SVGSVGElement>) => {
+                if (evt.key === "Enter" || evt.key === " ") {
+                  evt.preventDefault();
+                  activate(evt);
+                }
+              },
+            }
+          : ariaLabel
+            ? { role: "img", "aria-label": ariaLabel }
+            : { "aria-hidden": true })}
+      >
+        {ariaLabel && !clickable ? <title>{ariaLabel}</title> : null}
+        <path d={path}></path>
+      </svg>
+    );
+  }
+
+  const css = cx("crud-icon", size, className, theme, disabled && "disabled");
+  const content = (
+    <>
+      <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+        <path d={path}></path>
+      </svg>
+      {tooltip ? (
+        // Visual only: the same text is the element's accessible label.
+        <span className="crud-icon-tooltip" aria-hidden="true">
+          {tooltip}
+        </span>
+      ) : null}
+    </>
+  );
+
+  if (clickable) {
+    // A native button handles focus, Enter and Space.
+    // Disabled icons use aria-disabled so they stay focusable and keep their tooltip.
+    return (
+      <button
+        type="button"
+        id={id}
+        data-id={id || name}
+        className={css}
+        aria-label={ariaLabel}
+        aria-disabled={disabled || undefined}
+        onClick={(evt) => {
+          if (!disabled) onClick(evt);
+        }}
+      >
+        {content}
+      </button>
+    );
   }
 
   return (
-    <i {...props} role={onClick ? "button" : "img"}>
-      {svgCmp(path)}
-      {tooltip ? <div role="tooltip">{tooltip}</div> : null}
+    <i
+      id={id}
+      data-id={id || name}
+      className={css}
+      {...(ariaLabel
+        ? { role: "img", "aria-label": ariaLabel }
+        : { "aria-hidden": true })}
+    >
+      {content}
     </i>
   );
 }
