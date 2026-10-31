@@ -14,6 +14,11 @@
   --crud-icon-tooltip-color    tooltip text color
   --crud-icon-tooltip-bg       tooltip background color
   --crud-icon-radius           corner radius of the hover background (default 50%)
+  --crud-icon-active-color     icon color when active (toggled on)
+  --crud-icon-active-bg        background color when active
+  --crud-icon-badge-color      badge text color
+  --crud-icon-badge-bg         badge background color
+  --crud-icon-loading-color    spinner ring color (defaults to the icon color)
 */
 .crud-icon {
   position: relative;
@@ -21,7 +26,7 @@
   padding: 10px;
   border-radius: var(--crud-icon-radius, 50%);
   box-sizing: border-box;
-  cursor: pointer;
+  cursor: default;
   margin: 0;
   border: 0;
   background: transparent;
@@ -37,6 +42,8 @@
   --_hover-bg: var(--crud-icon-hover-bg, #eeeeee);
   --_disabled-color: var(--crud-icon-disabled-color, silver);
   --_focus-ring: var(--crud-icon-focus-ring, #1a73e8);
+  --_active-color: var(--crud-icon-active-color, #1a73e8);
+  --_active-bg: var(--crud-icon-active-bg, #e8f0fe);
 }
 .crud-icon.dark {
   --_color: var(--crud-icon-color, #fafafa);
@@ -44,6 +51,8 @@
   --_hover-bg: var(--crud-icon-hover-bg, #616161);
   --_disabled-color: var(--crud-icon-disabled-color, silver);
   --_focus-ring: var(--crud-icon-focus-ring, #8ab4f8);
+  --_active-color: var(--crud-icon-active-color, #8ab4f8);
+  --_active-bg: var(--crud-icon-active-bg, #3c4043);
 }
 .crud-icon.auto {
   --_color: var(--crud-icon-color, #424242);
@@ -51,6 +60,8 @@
   --_hover-bg: var(--crud-icon-hover-bg, #eeeeee);
   --_disabled-color: var(--crud-icon-disabled-color, silver);
   --_focus-ring: var(--crud-icon-focus-ring, #1a73e8);
+  --_active-color: var(--crud-icon-active-color, #1a73e8);
+  --_active-bg: var(--crud-icon-active-bg, #e8f0fe);
 }
 @media (prefers-color-scheme: dark) {
   .crud-icon.auto {
@@ -59,7 +70,12 @@
     --_hover-bg: var(--crud-icon-hover-bg, #616161);
     --_disabled-color: var(--crud-icon-disabled-color, silver);
     --_focus-ring: var(--crud-icon-focus-ring, #8ab4f8);
+    --_active-color: var(--crud-icon-active-color, #8ab4f8);
+    --_active-bg: var(--crud-icon-active-bg, #3c4043);
   }
+}
+.crud-icon:where(button) {
+  cursor: pointer;
 }
 .crud-icon.disabled {
   cursor: default;
@@ -101,11 +117,51 @@
   visibility: visible;
   transition: opacity 0.3s linear 0.3s, visibility 0s linear 0.3s;
 }
-.crud-icon:hover:not(.disabled), .crud-icon:focus-visible:not(.disabled) {
+.crud-icon:where(button):hover:not(.disabled), .crud-icon:where(button):focus-visible:not(.disabled) {
   background-color: var(--_hover-bg);
 }
-.crud-icon:hover:not(.disabled) > svg, .crud-icon:focus-visible:not(.disabled) > svg {
+.crud-icon:where(button):hover:not(.disabled) > svg, .crud-icon:where(button):focus-visible:not(.disabled) > svg {
   fill: var(--_hover-color);
+}
+.crud-icon.active:not(.disabled) {
+  background-color: var(--_active-bg);
+}
+.crud-icon.active:not(.disabled) > svg {
+  fill: var(--_active-color);
+}
+.crud-icon > .crud-icon-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 16px;
+  text-align: center;
+  color: var(--crud-icon-badge-color, white);
+  background-color: var(--crud-icon-badge-bg, #d93025);
+  pointer-events: none;
+}
+.crud-icon.loading {
+  cursor: progress;
+}
+.crud-icon.loading > svg {
+  opacity: 0.5;
+}
+.crud-icon.loading::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 2px solid transparent;
+  border-top-color: var(--crud-icon-loading-color, var(--_color));
+  border-radius: 50%;
+  animation: crud-icon-spin 0.8s linear infinite;
+  pointer-events: none;
 }
 .crud-icon.tiny {
   height: 28px;
@@ -188,9 +244,44 @@
   top: calc(var(--crud-icon-size) + 20px);
 }
 
+.crud-icon-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--crud-icon-group-gap, 4px);
+}
+.crud-icon-group.crud-icon-group-vertical {
+  flex-direction: column;
+}
+
+@keyframes crud-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.crud-icon > .crud-icon-tooltip.crud-icon-tooltip-top {
+  top: auto;
+  bottom: calc(100% + 2px);
+}
+.crud-icon > .crud-icon-tooltip.crud-icon-tooltip-left, .crud-icon > .crud-icon-tooltip.crud-icon-tooltip-right {
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.crud-icon > .crud-icon-tooltip.crud-icon-tooltip-left {
+  left: auto;
+  right: calc(100% + 2px);
+}
+.crud-icon > .crud-icon-tooltip.crud-icon-tooltip-right {
+  left: calc(100% + 2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .crud-icon,
   .crud-icon > .crud-icon-tooltip {
     transition: none !important;
+  }
+  .crud-icon.loading::after {
+    animation-duration: 3s;
   }
 }
