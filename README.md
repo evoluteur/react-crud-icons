@@ -46,6 +46,14 @@ npm install
 npm run build
 ```
 
+To run the tests ([Vitest](https://vitest.dev/) and [Testing Library](https://testing-library.com/), in `test/`):
+
+```
+npm test            # run once
+npm run test:watch  # re-run on changes
+npm run typecheck   # type-check the library and the tests
+```
+
 To run or rebuild the demo (built with [Vite](https://vite.dev/) into the `docs` folder):
 
 ```
