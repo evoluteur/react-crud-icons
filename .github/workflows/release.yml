@@ -1,0 +1,81 @@
+name: Publish to npm
+
+# Publishes the package to npm when a GitHub release is published.
+#
+# One-time setup on npmjs.com (package Settings > Trusted publishing > GitHub Actions):
+#   Organization or user: evoluteur
+#   Repository:           react-crud-icons
+#   Workflow filename:    release.yml
+# No npm token is needed: npm trusts this workflow through OpenID Connect,
+# and the package gets a provenance badge linking it to this repository.
+#
+# Release tags must match the version in package.json ("2.0.0" or "v2.0.0").
+# Prereleases (GitHub "pre-release", or versions like "2.1.0-beta.1") are published
+# under the "next" dist-tag instead of "latest".
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Dry run (build and pack, but don't publish)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Use npm 11.5.1 or later (required for trusted publishing)
+        run: npm install -g npm@11 && npm --version
+
+      - name: Check that the release tag matches package.json
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "${TAG#v}" != "$VERSION" ]; then
+            echo "::error::Release tag '$TAG' does not match package.json version '$VERSION'."
+            exit 1
+          fi
+
+      - name: Install
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      # npm publish also runs "prepublishOnly": tests + build
+      - name: Publish
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG=latest
+          if [ "$PRERELEASE" = "true" ] || [[ "$VERSION" == *-* ]]; then TAG=next; fi
+          if [ "$DRY_RUN" = "true" ]; then
+            npm publish --dry-run --tag "$TAG"
+          else
+            npm publish --access public --tag "$TAG"
+          fi

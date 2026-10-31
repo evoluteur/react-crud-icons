@@ -56,6 +56,11 @@ npm run format      # format the code with Prettier
 
 See the [CHANGELOG](CHANGELOG.md) for what's new in each version.
 
+To release a new version:
+
+1. Update the version in `package.json` (and `demo/package.json`) and the [CHANGELOG](CHANGELOG.md), run `npm run build`, and commit.
+2. On GitHub, create a release with a tag matching the version (e.g. `2.0.0`). Publishing the release runs the [release workflow](.github/workflows/release.yml), which tests, builds, and publishes the package to npm.
+
 To run or rebuild the demo (built with [Vite](https://vite.dev/) into the `docs` folder):
 
 ```
