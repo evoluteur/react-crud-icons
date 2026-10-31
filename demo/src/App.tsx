@@ -236,6 +236,17 @@ function App() {
                   </td>
                 </tr>
                 <tr>
+                  <td>path</td>
+                  <td>
+                    Custom SVG path data instead of a name (e.g. from @mdi/js).
+                    Use createIconSet to add your own named icons.
+                  </td>
+                </tr>
+                <tr>
+                  <td>viewBox</td>
+                  <td>SVG viewBox for custom paths (default "0 0 24 24").</td>
+                </tr>
+                <tr>
                   <td>size</td>
                   <td>
                     Possible values: "tiny", "small", "medium", "large", "big",

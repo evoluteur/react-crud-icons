@@ -90,8 +90,8 @@ Notes:
 The package is written in TypeScript and ships its own type definitions, so icon names are type-checked and autocompleted.
 
 ```tsx
-import Icon, { keys, sizes } from "react-crud-icons";
-import type { IconName, IconProps, IconSize, IconTheme } from "react-crud-icons";
+import Icon, { keys, sizes, createIconSet } from "react-crud-icons";
+import type { IconName, IconProps, IconSize, IconTheme, IconSet } from "react-crud-icons";
 
 const name: IconName = "edit"; // "edti" would be a compile error
 ```
@@ -101,6 +101,8 @@ const name: IconName = "edit"; // "edti" would be a compile error
 | Prop      | Description              |
 |-----------|--------------------------|
 | name      | Possible values: "account", "add", "add2", "alert", "apps", "arrow-left", "arrow-right", "bars", "browse", "calendar", "cards", "check", "chevron-down", "chevron-up", "clone", "close", "collapse", "comment", "comments", "compare", "copy", "dashboard", "delete", "documentation", "dots", "dots-v", "down", "download", "drag", "edit", "error", "expand", "export", "favorite", "filter", "help", "hide", "history", "home", "home-circle", "image", "import", "info", "json", "link", "list", "list-bulleted", "lock", "lock-open", "map-marker", "moon", "paperclip", "pie", "print", "remove", "save", "search", "settings", "show", "sort", "stats", "sun", "treemap", "undo", "up", "upload", "wand". |
+| path      | Custom SVG path data instead of a name (a string, or an array of strings for multi-shape icons). Clickable icons with a custom path need a `label` or `tooltip`. |
+| viewBox   | SVG viewBox for custom paths (default "0 0 24 24"). |
 | size      | Possible values: "tiny", "small", "medium", "large", "big", "huge", or a number for the icon size in pixels (10px of padding is added around it, so size={26} matches "medium"). With theme="none", a number sets the SVG width and height. |
 | theme     | Possible values: "light", "dark", "auto" (follows the system light/dark setting). Use theme="none" to display raw SVG without the CSS classes and hover effect.|
 | color     | Icon color (any CSS color). Sets the `--crud-icon-color` CSS variable (or the SVG fill when theme="none"). |
@@ -129,6 +131,36 @@ const ref = useRef(null);
 />;
 ```
 
+
+## Custom icons
+
+Use any SVG path with the `path` prop. The built-in icons come from [Material Design Icons](https://pictogrammers.com/library/mdi/), so the [@mdi/js](https://www.npmjs.com/package/@mdi/js) package (7,000+ icons as path strings) matches their style:
+
+```jsx
+import Icon from "react-crud-icons";
+import { mdiRocket } from "@mdi/js";
+
+<Icon path={mdiRocket} label="Launch" onClick={launch} />;
+```
+
+To use your own icons by name everywhere in an app, create an icon set. Names are type-checked and autocompleted in TypeScript:
+
+```jsx
+// icons.js
+import { createIconSet, defaultIcons } from "react-crud-icons";
+import { mdiRocket, mdiTruck } from "@mdi/js";
+
+export const Icon = createIconSet({
+  ...defaultIcons, // keep the built-in icons (optional)
+  rocket: mdiRocket,
+  truck: mdiTruck,
+});
+
+// anywhere
+<Icon name="rocket" tooltip="Launch" onClick={launch} />;
+```
+
+`Icon.names` lists the names in a set. Leaving out `...defaultIcons` keeps only your icons, and bundlers then drop the built-in icon paths from your app.
 
 ## Theming with CSS variables
 

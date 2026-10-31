@@ -20,6 +20,8 @@
 
 import { forwardRef } from "react";
 import type {
+  ForwardRefExoticComponent,
+  RefAttributes,
   CSSProperties,
   HTMLAttributes,
   KeyboardEvent,
@@ -31,7 +33,8 @@ import type {
 // The SVG icons are hand-picked among thousands from https://materialdesignicons.com/
 // The code is partially based on https://medium.com/recraftrelic/building-a-react-component-as-a-npm-module-18308d4ccde9
 
-const svgPaths = {
+/** Built-in icons: name → SVG path (24×24 viewBox). Use with createIconSet to extend or subset. */
+export const defaultIcons = {
   "arrow-left":
     "M2,12A10,10 0 0,1 12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12M18,11H10L13.5,7.5L12.08,6.08L6.16,12L12.08,17.92L13.5,16.5L10,13H18V11Z",
   "arrow-right":
@@ -144,7 +147,7 @@ const svgPaths = {
 } satisfies Record<string, string>;
 
 /** Name of an icon (e.g. "home"). */
-export type IconName = keyof typeof svgPaths;
+export type IconName = keyof typeof defaultIcons;
 
 export const sizes = [
   "tiny",
@@ -179,9 +182,12 @@ type PassThroughProps = Omit<
   | "color"
 >;
 
-export interface IconProps extends PassThroughProps {
-  /** Name of the icon (e.g. "home") */
-  name: IconName;
+/** SVG path data: one path string, or several for multi-shape icons. */
+export type IconPath = string | readonly string[];
+
+interface IconBaseProps extends PassThroughProps {
+  /** SVG viewBox for custom paths (default "0 0 24 24") */
+  viewBox?: string;
   /** Optional id (also used for data-id) */
   id?: string;
   /**
@@ -223,199 +229,261 @@ export interface IconProps extends PassThroughProps {
   className?: string;
 }
 
+type IconSource<N extends string> =
+  | {
+      /** Name of the icon (e.g. "home") */
+      name: N;
+      /** Custom SVG path data (takes precedence over name) */
+      path?: IconPath;
+    }
+  | {
+      /** Name of the icon (e.g. "home") */
+      name?: N;
+      /** Custom SVG path data, e.g. from @mdi/js (clickable icons then need a label or tooltip) */
+      path: IconPath;
+    };
+
+/** Icon props: a name from the set, or a custom path. */
+export type IconProps<N extends string = IconName> = IconBaseProps &
+  IconSource<N>;
+
 /** Element the ref points to: <button> (clickable), <i> (static) or <svg> (theme "none"). */
 export type IconElement = HTMLElement | SVGSVGElement;
 
 /** Sorted list of all icon names. */
-export const keys: IconName[] = (Object.keys(svgPaths) as IconName[]).sort();
+/** An icon component bound to a set of icons (see createIconSet). */
+export type IconSet<N extends string> = ForwardRefExoticComponent<
+  IconProps<N> & RefAttributes<IconElement>
+> & {
+  /** Sorted list of the icon names in this set. */
+  names: N[];
+};
+
+const sortedNames = <N extends string>(icons: Record<N, unknown>): N[] =>
+  (Object.keys(icons) as N[]).sort();
+
+/** Sorted list of all built-in icon names. */
+export const keys: IconName[] = /* @__PURE__ */ sortedNames(defaultIcons);
 
 const cx = (...classes: (string | false | null | undefined)[]) =>
   classes.filter(Boolean).join(" ");
 
-const Icon = forwardRef<IconElement, IconProps>(function Icon(
-  {
-    id,
-    name,
-    size = "medium",
-    theme = "light",
-    tooltip,
-    tooltipPlacement = "bottom",
-    label,
-    disabled = false,
-    active,
-    badge,
-    loading = false,
-    onClick,
-    className,
-    color,
-    ...rest
-  },
-  ref,
-) {
-  const path: string | undefined = svgPaths[name];
-  if (!path) {
-    console.error('Invalid icon name "' + name + '".');
-  }
-  const clickable = !!onClick;
-  const badgeText =
-    badge === undefined || badge === null || badge === ""
-      ? undefined
-      : typeof badge === "number" && badge > 99
-        ? "99+"
-        : String(badge);
-  // An explicit aria-label wins; clickable icons always need a name,
-  // others without a label are decorative. The badge is read after the name.
-  const baseLabel =
-    label || tooltip || (clickable || badgeText ? name : undefined);
-  const ariaLabel =
-    rest["aria-label"] ||
-    (badgeText && baseLabel ? baseLabel + " (" + badgeText + ")" : baseLabel);
-  const inactive = disabled || loading;
-  // State attributes for clickable icons
-  const stateProps = clickable
-    ? {
-        "aria-pressed": active === undefined ? undefined : active,
-        "aria-busy": loading || undefined,
-      }
-    : {};
-  let px: number | undefined;
-  if (typeof size === "number") {
-    if (Number.isFinite(size) && size > 0) {
-      px = size;
-    } else {
-      console.error('Invalid icon size "' + size + '".');
-      size = "medium";
+/**
+ * Create an Icon component for your own set of icons (name → SVG path).
+ * Names are type-checked: <MyIcon name="..." /> only accepts names from the set.
+ *
+ * @example
+ * const Icon = createIconSet({ ...defaultIcons, rocket: mdiRocket });
+ */
+export function createIconSet<N extends string>(
+  icons: Record<N, IconPath>,
+): IconSet<N> {
+  const SetIcon = forwardRef<IconElement, IconProps<N>>(function Icon(
+    {
+      id,
+      name,
+      path,
+      viewBox = "0 0 24 24",
+      size = "medium",
+      theme = "light",
+      tooltip,
+      tooltipPlacement = "bottom",
+      label,
+      disabled = false,
+      active,
+      badge,
+      loading = false,
+      onClick,
+      className,
+      color,
+      ...rest
+    },
+    ref,
+  ) {
+    const shape: IconPath | undefined =
+      path ?? (name === undefined ? undefined : icons[name]);
+    if (!shape) {
+      console.error(
+        name === undefined
+          ? 'Icon needs a "name" or a "path".'
+          : 'Invalid icon name "' + name + '".',
+      );
     }
-  }
-  if (color || (px && theme !== "none")) {
-    rest.style = {
-      ...(color &&
-        (theme === "none" ? { fill: color } : { "--crud-icon-color": color })),
-      ...(px && theme !== "none" && { "--crud-icon-size": px + "px" }),
-      ...rest.style,
-    } as CSSProperties;
-  }
+    const paths = !shape ? [] : typeof shape === "string" ? [shape] : shape;
+    const pathElements = paths.map((d, i) => <path key={i} d={d}></path>);
+    const clickable = !!onClick;
+    const badgeText =
+      badge === undefined || badge === null || badge === ""
+        ? undefined
+        : typeof badge === "number" && badge > 99
+          ? "99+"
+          : String(badge);
+    // An explicit aria-label wins; clickable icons always need a name,
+    // others without a label are decorative. The badge is read after the name.
+    const baseLabel =
+      label || tooltip || (clickable || badgeText ? name : undefined);
+    const ariaLabel =
+      rest["aria-label"] ||
+      (badgeText && baseLabel ? baseLabel + " (" + badgeText + ")" : baseLabel);
+    if (clickable && !ariaLabel) {
+      console.warn(
+        'Clickable icon with a custom "path" needs a "label" or "tooltip".',
+      );
+    }
+    const inactive = disabled || loading;
+    // State attributes for clickable icons
+    const stateProps = clickable
+      ? {
+          "aria-pressed": active === undefined ? undefined : active,
+          "aria-busy": loading || undefined,
+        }
+      : {};
+    let px: number | undefined;
+    if (typeof size === "number") {
+      if (Number.isFinite(size) && size > 0) {
+        px = size;
+      } else {
+        console.error('Invalid icon size "' + size + '".');
+        size = "medium";
+      }
+    }
+    if (color || (px && theme !== "none")) {
+      rest.style = {
+        ...(color &&
+          (theme === "none"
+            ? { fill: color }
+            : { "--crud-icon-color": color })),
+        ...(px && theme !== "none" && { "--crud-icon-size": px + "px" }),
+        ...rest.style,
+      } as CSSProperties;
+    }
 
-  if (theme === "none") {
-    // Raw SVG (no CSS): made keyboard-accessible when clickable.
-    const { onKeyDown, ...svgRest } = rest;
-    const activate = (evt: IconClickEvent) => {
-      if (onClick && !inactive) onClick(evt);
-    };
-    return (
-      <svg
-        {...(px && { width: px, height: px })}
-        {...(svgRest as SVGAttributes<SVGSVGElement>)}
-        ref={ref as Ref<SVGSVGElement>}
-        className={className}
-        id={id}
-        viewBox="0 0 24 24"
-        focusable={clickable ? undefined : "false"}
-        {...(clickable
-          ? {
-              role: "button",
-              tabIndex: rest.tabIndex ?? 0,
-              "aria-label": ariaLabel,
-              "aria-disabled": disabled || undefined,
-              ...stateProps,
-              onClick: activate,
-              onKeyDown: (evt: KeyboardEvent<SVGSVGElement>) => {
-                onKeyDown?.(evt as unknown as KeyboardEvent<HTMLElement>);
-                if (
-                  !evt.defaultPrevented &&
-                  (evt.key === "Enter" || evt.key === " ")
-                ) {
-                  evt.preventDefault();
-                  activate(evt);
-                }
-              },
-            }
-          : {
-              onKeyDown: onKeyDown as SVGAttributes<SVGSVGElement>["onKeyDown"],
-              ...(ariaLabel
-                ? { role: rest.role ?? "img", "aria-label": ariaLabel }
-                : { "aria-hidden": rest["aria-hidden"] ?? true }),
-            })}
-      >
-        {ariaLabel && !clickable ? <title>{ariaLabel}</title> : null}
-        <path d={path}></path>
-      </svg>
-    );
-  }
-
-  const css = cx(
-    "crud-icon",
-    px ? "crud-icon-custom-size" : (size as IconSize),
-    className,
-    theme,
-    disabled && "disabled",
-    active && "active",
-    loading && "loading",
-  );
-  const content = (
-    <>
-      <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-        <path d={path}></path>
-      </svg>
-      {tooltip ? (
-        // Visual only: the same text is the element's accessible label.
-        <span
-          className={cx(
-            "crud-icon-tooltip",
-            tooltipPlacement !== "bottom" &&
-              "crud-icon-tooltip-" + tooltipPlacement,
-          )}
-          aria-hidden="true"
+    if (theme === "none") {
+      // Raw SVG (no CSS): made keyboard-accessible when clickable.
+      const { onKeyDown, ...svgRest } = rest;
+      const activate = (evt: IconClickEvent) => {
+        if (onClick && !inactive) onClick(evt);
+      };
+      return (
+        <svg
+          {...(px && { width: px, height: px })}
+          {...(svgRest as SVGAttributes<SVGSVGElement>)}
+          ref={ref as Ref<SVGSVGElement>}
+          className={className}
+          id={id}
+          viewBox={viewBox}
+          focusable={clickable ? undefined : "false"}
+          {...(clickable
+            ? {
+                role: "button",
+                tabIndex: rest.tabIndex ?? 0,
+                "aria-label": ariaLabel,
+                "aria-disabled": disabled || undefined,
+                ...stateProps,
+                onClick: activate,
+                onKeyDown: (evt: KeyboardEvent<SVGSVGElement>) => {
+                  onKeyDown?.(evt as unknown as KeyboardEvent<HTMLElement>);
+                  if (
+                    !evt.defaultPrevented &&
+                    (evt.key === "Enter" || evt.key === " ")
+                  ) {
+                    evt.preventDefault();
+                    activate(evt);
+                  }
+                },
+              }
+            : {
+                onKeyDown:
+                  onKeyDown as SVGAttributes<SVGSVGElement>["onKeyDown"],
+                ...(ariaLabel
+                  ? { role: rest.role ?? "img", "aria-label": ariaLabel }
+                  : { "aria-hidden": rest["aria-hidden"] ?? true }),
+              })}
         >
-          {tooltip}
-        </span>
-      ) : null}
-      {badgeText ? (
-        // Visual only: the count is part of the accessible label.
-        <span className="crud-icon-badge" aria-hidden="true">
-          {badgeText}
-        </span>
-      ) : null}
-    </>
-  );
+          {ariaLabel && !clickable ? <title>{ariaLabel}</title> : null}
+          {pathElements}
+        </svg>
+      );
+    }
 
-  if (clickable) {
-    // A native button handles focus, Enter and Space.
-    // Disabled icons use aria-disabled so they stay focusable and keep their tooltip.
+    const css = cx(
+      "crud-icon",
+      px ? "crud-icon-custom-size" : (size as IconSize),
+      className,
+      theme,
+      disabled && "disabled",
+      active && "active",
+      loading && "loading",
+    );
+    const content = (
+      <>
+        <svg viewBox={viewBox} focusable="false" aria-hidden="true">
+          {pathElements}
+        </svg>
+        {tooltip ? (
+          // Visual only: the same text is the element's accessible label.
+          <span
+            className={cx(
+              "crud-icon-tooltip",
+              tooltipPlacement !== "bottom" &&
+                "crud-icon-tooltip-" + tooltipPlacement,
+            )}
+            aria-hidden="true"
+          >
+            {tooltip}
+          </span>
+        ) : null}
+        {badgeText ? (
+          // Visual only: the count is part of the accessible label.
+          <span className="crud-icon-badge" aria-hidden="true">
+            {badgeText}
+          </span>
+        ) : null}
+      </>
+    );
+
+    if (clickable) {
+      // A native button handles focus, Enter and Space.
+      // Disabled icons use aria-disabled so they stay focusable and keep their tooltip.
+      return (
+        <button
+          data-id={id || name}
+          {...rest}
+          ref={ref as Ref<HTMLButtonElement>}
+          type="button"
+          id={id}
+          className={css}
+          aria-label={ariaLabel}
+          aria-disabled={disabled || undefined}
+          {...stateProps}
+          onClick={(evt) => {
+            if (!inactive) onClick(evt);
+          }}
+        >
+          {content}
+        </button>
+      );
+    }
+
     return (
-      <button
+      <i
         data-id={id || name}
         {...rest}
-        ref={ref as Ref<HTMLButtonElement>}
-        type="button"
+        ref={ref as Ref<HTMLElement>}
         id={id}
         className={css}
-        aria-label={ariaLabel}
-        aria-disabled={disabled || undefined}
-        {...stateProps}
-        onClick={(evt) => {
-          if (!inactive) onClick(evt);
-        }}
+        {...(ariaLabel
+          ? { role: rest.role ?? "img", "aria-label": ariaLabel }
+          : { "aria-hidden": rest["aria-hidden"] ?? true })}
       >
         {content}
-      </button>
+      </i>
     );
-  }
+  });
+  return Object.assign(SetIcon, { names: sortedNames(icons) });
+}
 
-  return (
-    <i
-      data-id={id || name}
-      {...rest}
-      ref={ref as Ref<HTMLElement>}
-      id={id}
-      className={css}
-      {...(ariaLabel
-        ? { role: rest.role ?? "img", "aria-label": ariaLabel }
-        : { "aria-hidden": rest["aria-hidden"] ?? true })}
-    >
-      {content}
-    </i>
-  );
-});
+/** Icon component with the built-in icons. */
+const Icon: IconSet<IconName> = /* @__PURE__ */ createIconSet(defaultIcons);
 
 export default Icon;
