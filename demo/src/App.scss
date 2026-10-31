@@ -194,3 +194,115 @@ table {
     padding: 7px 0 0 5px;
   }
 }
+
+.hint {
+  color: #666;
+  font-size: 0.9em;
+  margin: 4px 0 10px;
+}
+.size-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  vertical-align: middle;
+  input {
+    width: 110px;
+  }
+  span {
+    min-width: 42px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.icons-options {
+  input[type="color"] {
+    width: 40px;
+    height: 34px;
+    padding: 2px;
+    vertical-align: middle;
+    border: solid 1px silver;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+  }
+  button.reset {
+    margin-left: 6px;
+    padding: 6px 10px;
+    border: solid 1px silver;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+  }
+}
+// "Copied" notification
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 1000;
+  pointer-events: none;
+  > span {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #323232;
+    color: white;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
+      monospace;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+  }
+}
+.toolbar-demo {
+  margin: 16px 0 10px;
+  .crud-icon-group {
+    padding: 4px;
+    border: solid 1px #ddd;
+    border-radius: 30px;
+  }
+}
+
+// phones
+@media (max-width: 600px) {
+  .App {
+    padding: 12px 12px 12px 32px; // leaves room for the 20px background strip
+  }
+  h1 {
+    font-size: 1.5em;
+    padding-right: 40px; // GitHub icon
+  }
+  .icons-options {
+    > div {
+      margin-right: 12px;
+    }
+    input.search {
+      max-width: 120px;
+    }
+  }
+  .icons-notext > div {
+    min-width: 0;
+    padding: 0;
+  }
+  .name-on > div {
+    width: 50%;
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+    td {
+      overflow-wrap: anywhere;
+    }
+    td:first-child {
+      overflow-wrap: normal; // keep prop names whole
+    }
+  }
+  code {
+    padding: 12px;
+    overflow-x: auto;
+  }
+  .toast > span {
+    white-space: normal;
+  }
+}

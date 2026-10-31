@@ -1,7 +1,7 @@
 import pkg from "../package.json";
-import Icon, { keys, sizes } from "react-crud-icons";
-import type { IconSize, IconTheme } from "react-crud-icons";
-import { useState } from "react";
+import Icon, { IconGroup, keys, sizes, themes } from "react-crud-icons";
+import type { IconName, IconSize, IconTheme } from "react-crud-icons";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import Footer from "./components/Footer";
 
@@ -11,54 +11,187 @@ import "./App.scss";
 
 const noOp = () => {};
 
+const DEFAULT_COLOR = "#424242";
+const CUSTOM_SIZE = 32;
+
+// Options are kept in the URL so a view can be shared (e.g. ?q=arrow&theme=dark)
+function readOptions() {
+  const params = new URLSearchParams(window.location.search);
+  const sizeParam = params.get("size");
+  const pixels = Number(sizeParam);
+  const size: IconSize | number =
+    sizeParam && Number.isFinite(pixels) && pixels >= 8 && pixels <= 128
+      ? pixels
+      : sizes.includes(sizeParam as IconSize)
+        ? (sizeParam as IconSize)
+        : "medium";
+  const themeParam = params.get("theme") as IconTheme | null;
+  const colorParam = params.get("color");
+  return {
+    search: params.get("q") ?? "",
+    size,
+    theme: themeParam && themes.includes(themeParam) ? themeParam : "light",
+    color: colorParam && /^#[0-9a-f]{6}$/i.test(colorParam) ? colorParam : null,
+    nameVisible: params.get("names") === "1",
+  };
+}
+
+function writeOptions(options: ReturnType<typeof readOptions>) {
+  const params = new URLSearchParams();
+  if (options.search) params.set("q", options.search);
+  if (options.size !== "medium") params.set("size", String(options.size));
+  if (options.theme !== "light") params.set("theme", options.theme);
+  if (options.color) params.set("color", options.color);
+  if (options.nameVisible) params.set("names", "1");
+  const query = params.toString();
+  const url =
+    window.location.pathname +
+    (query ? "?" + query : "") +
+    window.location.hash;
+  window.history.replaceState(null, "", url);
+}
+
+// JSX snippet for an icon with the current options (default values left out)
+function snippet(
+  name: string,
+  size: IconSize | number,
+  theme: IconTheme,
+  color: string | null,
+) {
+  let props = ` name="${name}"`;
+  if (size !== "medium")
+    props += typeof size === "number" ? ` size={${size}}` : ` size="${size}"`;
+  if (theme !== "light") props += ` theme="${theme}"`;
+  if (color) props += ` color="${color}"`;
+  return `<Icon${props} />`;
+}
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // fallback for browsers or contexts without the async clipboard API
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  }
+}
+
+// Live toolbar showing IconGroup and the active, badge, and loading states
+function ToolbarDemo() {
+  const [favorite, setFavorite] = useState(false);
+  const [locked, setLocked] = useState(true);
+  const [comments, setComments] = useState(3);
+  const [saving, setSaving] = useState(false);
+  const save = () => {
+    setSaving(true);
+    window.setTimeout(() => setSaving(false), 1500);
+  };
+  return (
+    <div className="toolbar-demo">
+      <IconGroup label="Record actions" gap={6}>
+        <Icon name="edit" tooltip="Edit" onClick={noOp} />
+        <Icon
+          name="save"
+          tooltip={saving ? "Saving..." : "Save"}
+          loading={saving}
+          onClick={save}
+        />
+        <Icon
+          name={favorite ? "favorite" : "favorite-outline"}
+          tooltip="Favorite"
+          active={favorite}
+          onClick={() => setFavorite(!favorite)}
+        />
+        <Icon
+          name={locked ? "lock" : "lock-open"}
+          tooltip={locked ? "Unlock" : "Lock"}
+          active={locked}
+          onClick={() => setLocked(!locked)}
+        />
+        <Icon
+          name="comments"
+          tooltip="Add comment"
+          badge={comments}
+          onClick={() => setComments(comments + 1)}
+        />
+        <Icon
+          name="delete"
+          tooltip="Delete (disabled while locked)"
+          disabled={locked}
+          onClick={noOp}
+        />
+      </IconGroup>
+      <p className="hint">
+        Try it: click the icons, or Tab into the toolbar and use the arrow keys.
+      </p>
+    </div>
+  );
+}
+
 const cssVariables: [string, string][] = [
   ["--crud-icon-color", "Icon color."],
-  ["--crud-icon-hover-color", "Icon color on hover and focus (defaults to --crud-icon-color when set)."],
+  [
+    "--crud-icon-hover-color",
+    "Icon color on hover and focus (defaults to --crud-icon-color when set).",
+  ],
   ["--crud-icon-hover-bg", "Background color on hover and focus."],
   ["--crud-icon-disabled-color", "Icon color when disabled."],
   ["--crud-icon-focus-ring", "Keyboard focus outline color."],
   ["--crud-icon-tooltip-color", "Tooltip text color."],
   ["--crud-icon-tooltip-bg", "Tooltip background color."],
-  ["--crud-icon-radius", "Corner radius of the hover background (default 50%)."],
+  [
+    "--crud-icon-radius",
+    "Corner radius of the hover background (default 50%).",
+  ],
   ["--crud-icon-active-color", "Icon color when active."],
   ["--crud-icon-active-bg", "Background color when active."],
   ["--crud-icon-badge-color", "Badge text color."],
   ["--crud-icon-badge-bg", "Badge background color."],
-  ["--crud-icon-loading-color", "Spinner ring color (defaults to the icon color)."],
+  [
+    "--crud-icon-loading-color",
+    "Spinner ring color (defaults to the icon color).",
+  ],
 ];
 
 function App() {
-  const [search, setSearch] = useState<string | null>(null);
-  const [size, setSize] = useState<IconSize>("medium");
-  const [theme, setTheme] = useState<IconTheme>("light");
-  const [nameVisible, setNameVisible] = useState(false);
+  const [initial] = useState(readOptions);
+  const [search, setSearch] = useState(initial.search);
+  const [size, setSize] = useState<IconSize | number>(initial.size);
+  const [theme, setTheme] = useState<IconTheme>(initial.theme);
+  const [color, setColor] = useState<string | null>(initial.color);
+  const [nameVisible, setNameVisible] = useState(initial.nameVisible);
+  const [copied, setCopied] = useState<string | null>(null);
+  const copiedTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    writeOptions({ search, size, theme, color, nameVisible });
+  }, [search, size, theme, color, nameVisible]);
+
+  const customSize = typeof size === "number";
 
   const onChangeSize = (evt: ChangeEvent<HTMLSelectElement>) => {
-    setSize(evt.target.value as IconSize);
+    const value = evt.target.value;
+    setSize(value === "custom" ? CUSTOM_SIZE : (value as IconSize));
   };
 
-  const onChangeTheme = (evt: ChangeEvent<HTMLSelectElement>) => {
-    setTheme(evt.target.value as IconTheme);
+  const onCopy = async (name: IconName) => {
+    const code = snippet(name, size, theme, color);
+    const ok = await copyText(code);
+    setCopied(ok ? "Copied " + code : "Could not copy " + code);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(null), 2500);
   };
 
-  const onSearch = (evt: ChangeEvent<HTMLInputElement>) => {
-    const nSearch = evt.target.value;
-    setSearch(nSearch.toLowerCase());
-  };
-
-  const onToggleName = (evt: ChangeEvent<HTMLInputElement>) => {
-    const bChecked = evt.target.checked;
-    setNameVisible(bChecked);
-  };
-
-  const getFilteredIcons = (searchString: string | null) => {
-    const mkeys = searchString
-      ? keys.filter((k) => k.includes(searchString))
-      : keys;
-    return mkeys;
-  };
-
-  const filteredIcons = getFilteredIcons(search);
+  const query = search.trim().toLowerCase();
+  const filteredIcons = query ? keys.filter((k) => k.includes(query)) : keys;
 
   return (
     <>
@@ -72,6 +205,7 @@ function App() {
             <a
               className="github"
               href="https://github.com/evoluteur/react-crud-icons"
+              aria-label="GitHub repository"
             >
               <svg
                 height="32"
@@ -106,8 +240,12 @@ function App() {
           <section>
             <div className="icons-options">
               <div>
-                <label>Theme: </label>
-                <select onChange={onChangeTheme} value={theme}>
+                <label htmlFor="opt-theme">Theme: </label>
+                <select
+                  id="opt-theme"
+                  onChange={(e) => setTheme(e.target.value as IconTheme)}
+                  value={theme}
+                >
                   <option>light</option>
                   <option>dark</option>
                   <option value="auto">auto (system)</option>
@@ -115,23 +253,52 @@ function App() {
                 </select>
               </div>
               <div>
-                <label className={theme === "none" ? "silver-text" : ""}>
-                  Size:{" "}
-                </label>
+                <label htmlFor="opt-size">Size: </label>
                 <select
+                  id="opt-size"
                   onChange={onChangeSize}
-                  value={size}
-                  disabled={theme === "none"}
+                  value={customSize ? "custom" : size}
                 >
                   {sizes.map((s) => (
                     <option key={s}>{s}</option>
                   ))}
+                  <option value="custom">custom (px)</option>
                 </select>
+                {customSize && (
+                  <span className="size-slider">
+                    <input
+                      type="range"
+                      min={8}
+                      max={128}
+                      value={size}
+                      aria-label="Icon size in pixels"
+                      onChange={(e) => setSize(Number(e.target.value))}
+                    />
+                    <span>{size}px</span>
+                  </span>
+                )}
               </div>
               <div>
-                <label>Search: </label>
+                <label htmlFor="opt-color">Color: </label>
                 <input
-                  onChange={onSearch}
+                  id="opt-color"
+                  type="color"
+                  value={color ?? DEFAULT_COLOR}
+                  onChange={(e) => setColor(e.target.value)}
+                />
+                {color && (
+                  <button className="reset" onClick={() => setColor(null)}>
+                    Reset
+                  </button>
+                )}
+              </div>
+              <div>
+                <label htmlFor="opt-search">Search: </label>
+                <input
+                  id="opt-search"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
                   className="search"
                   placeholder="Icon name"
                 />
@@ -139,22 +306,25 @@ function App() {
               <div className="show-names">
                 <label>
                   <input
-                    onChange={onToggleName}
-                    placeholder="Icon name"
+                    checked={nameVisible}
+                    onChange={(e) => setNameVisible(e.target.checked)}
                     type="checkbox"
                   />
                   <span>Show icon names</span>
                 </label>
               </div>
             </div>
-            <br />
+            <p className="hint">
+              Click an icon to copy its code. The page address keeps your
+              options, so you can share this view.
+            </p>
 
             <div
               className={
                 "icons-notext " + theme + (nameVisible ? " name-on" : "")
               }
             >
-              {filteredIcons?.length < 1 && (
+              {filteredIcons.length < 1 && (
                 <div>No icons found for "{search}".</div>
               )}
               {filteredIcons.map((ico) => (
@@ -162,13 +332,18 @@ function App() {
                   <Icon
                     name={ico}
                     tooltip={ico}
+                    label={ico + " (copy code)"}
                     theme={theme}
                     size={size}
-                    onClick={noOp}
+                    color={color ?? undefined}
+                    onClick={() => onCopy(ico)}
                   />
                   {nameVisible && <span>{ico}</span>}
                 </div>
               ))}
+            </div>
+            <div className="toast" role="status" aria-live="polite">
+              {copied && <span>{copied}</span>}
             </div>
           </section>
 
@@ -203,7 +378,7 @@ function App() {
             </p>
 
             <code>
-                            <br />
+              <br />
               import Icon from "react-crud-icons";
               <br />
               <br />
@@ -278,9 +453,9 @@ function App() {
                 <tr>
                   <td>theme</td>
                   <td>
-                    Possible values: "light", "dark", "auto" (follows the
-                    system light/dark setting). Use theme="none" to display raw
-                    SVG without the CSS classes and hover effect.
+                    Possible values: "light", "dark", "auto" (follows the system
+                    light/dark setting). Use theme="none" to display raw SVG
+                    without the CSS classes and hover effect.
                   </td>
                 </tr>
                 <tr>
@@ -294,8 +469,8 @@ function App() {
                 <tr>
                   <td>tooltip</td>
                   <td>
-                    Tooltip text shown on hover and keyboard focus (also used
-                    as the accessible label).
+                    Tooltip text shown on hover and keyboard focus (also used as
+                    the accessible label).
                   </td>
                 </tr>
                 <tr>
@@ -391,11 +566,14 @@ const name: IconName = "edit"; // "edti" would be a compile error`}</code>
   <Icon name="save" tooltip="Save" onClick={onSave} loading={saving} />
   <Icon name="delete" tooltip="Delete" onClick={onDelete} disabled={!canDelete} />
 </IconGroup>`}</code>
+            <ToolbarDemo />
             <table>
               <tbody>
                 <tr>
                   <td>label</td>
-                  <td>Accessible name of the toolbar (e.g. "Record actions").</td>
+                  <td>
+                    Accessible name of the toolbar (e.g. "Record actions").
+                  </td>
                 </tr>
                 <tr>
                   <td>orientation</td>
@@ -433,7 +611,10 @@ const name: IconName = "edit"; // "edti" would be a compile error`}</code>
             <h3>Custom icons</h3>
             <p>
               Use any SVG path with the path prop. The built-in icons come from{" "}
-              <a href="https://pictogrammers.com/library/mdi/">Material Design Icons</a>, so the{" "}
+              <a href="https://pictogrammers.com/library/mdi/">
+                Material Design Icons
+              </a>
+              , so the{" "}
               <a href="https://www.npmjs.com/package/@mdi/js">@mdi/js</a>{" "}
               package (7,000+ icons as path strings) matches their style:
             </p>
