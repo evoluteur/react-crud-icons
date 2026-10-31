@@ -16,7 +16,7 @@ A set of icons for CRUD applications... hand-picked among thousands at [Material
 
 Themes: light, dark.
 
-![Screenshot](screenshots/hover.gif)
+![Screenshot](screenshots/hover.png)
 
 To disable the icon hover effect, set theme = "none". It will only render the SVG without CSS classes.
 
@@ -24,7 +24,7 @@ To disable the icon hover effect, set theme = "none". It will only render the SV
 
 Sizes: tiny, small, medium, large, big, huge.
 
-![Screenshot](screenshots/sizes.gif)
+![Screenshot](screenshots/sizes.png)
 
 For really large size icons, checkout the [T-Shirts](https://www.redbubble.com/people/evoluteur/shop?artistUserName=evoluteur&collections=4052365&iaCode=all-departments) ;-)
 
@@ -85,16 +85,9 @@ Notes:
 | className | Additional CSS class name. |
 
 
-## T-Shirts
-
-If you don't have a computer or if your screen is not big enough, I'm also providing [icons on T-Shirts](https://www.redbubble.com/people/evoluteur/shop?artistUserName=evoluteur&collections=4052365&iaCode=all-departments).
-
-[![Screenshot](screenshots/lol.jpg)](https://www.redbubble.com/people/evoluteur/shop?artistUserName=evoluteur&collections=4052365&iaCode=all-departments)
-
-
 ## License
 
-Copyright (c) 2025 [Olivier Giulieri](https://evoluteur.github.io/).
+Copyright (c) 2026 [Olivier Giulieri](https://evoluteur.github.io/).
 
 React-CRUD-Icons is Open Source wih [MIT license](http://github.com/evoluteur/react-crud-icons/blob/master/LICENSE).
 
