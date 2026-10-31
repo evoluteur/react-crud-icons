@@ -71,6 +71,7 @@ declare const svgPaths: {
 /** Name of an icon (e.g. "home"). */
 export type IconName = keyof typeof svgPaths;
 export declare const sizes: readonly ["tiny", "small", "medium", "large", "big", "huge"];
+/** Named size. Icons also accept a number: the icon size in pixels. */
 export type IconSize = (typeof sizes)[number];
 export declare const themes: readonly ["light", "dark", "auto", "none"];
 export type IconTheme = (typeof themes)[number];
@@ -85,8 +86,11 @@ export interface IconProps extends PassThroughProps {
     name: IconName;
     /** Optional id (also used for data-id) */
     id?: string;
-    /** Icon size (default "medium") */
-    size?: IconSize;
+    /**
+     * Named size (default "medium"), or a number for the icon size in pixels.
+     * Numeric sizes add the same 10px padding as named sizes (size={26} matches "medium").
+     */
+    size?: IconSize | number;
     /**
      * "light", "dark", "auto" (follows the system light/dark setting),
      * or "none" for raw SVG without CSS classes (default "light")

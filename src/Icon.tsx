@@ -154,6 +154,7 @@ export const sizes = [
   "big",
   "huge",
 ] as const;
+/** Named size. Icons also accept a number: the icon size in pixels. */
 export type IconSize = (typeof sizes)[number];
 
 export const themes = ["light", "dark", "auto", "none"] as const;
@@ -180,8 +181,11 @@ export interface IconProps extends PassThroughProps {
   name: IconName;
   /** Optional id (also used for data-id) */
   id?: string;
-  /** Icon size (default "medium") */
-  size?: IconSize;
+  /**
+   * Named size (default "medium"), or a number for the icon size in pixels.
+   * Numeric sizes add the same 10px padding as named sizes (size={26} matches "medium").
+   */
+  size?: IconSize | number;
   /**
    * "light", "dark", "auto" (follows the system light/dark setting),
    * or "none" for raw SVG without CSS classes (default "light")
@@ -239,9 +243,20 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
   // others without a label are decorative.
   const ariaLabel =
     rest["aria-label"] || label || tooltip || (clickable ? name : undefined);
-  if (color) {
+  let px: number | undefined;
+  if (typeof size === "number") {
+    if (Number.isFinite(size) && size > 0) {
+      px = size;
+    } else {
+      console.error('Invalid icon size "' + size + '".');
+      size = "medium";
+    }
+  }
+  if (color || (px && theme !== "none")) {
     rest.style = {
-      ...(theme === "none" ? { fill: color } : { "--crud-icon-color": color }),
+      ...(color &&
+        (theme === "none" ? { fill: color } : { "--crud-icon-color": color })),
+      ...(px && theme !== "none" && { "--crud-icon-size": px + "px" }),
       ...rest.style,
     } as CSSProperties;
   }
@@ -254,6 +269,7 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
     };
     return (
       <svg
+        {...(px && { width: px, height: px })}
         {...(svgRest as SVGAttributes<SVGSVGElement>)}
         ref={ref as Ref<SVGSVGElement>}
         className={className}
@@ -291,7 +307,13 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
     );
   }
 
-  const css = cx("crud-icon", size, className, theme, disabled && "disabled");
+  const css = cx(
+    "crud-icon",
+    px ? "crud-icon-custom-size" : (size as IconSize),
+    className,
+    theme,
+    disabled && "disabled",
+  );
   const content = (
     <>
       <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">

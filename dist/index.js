@@ -105,6 +105,8 @@ const svgPaths = {
 /** Name of an icon (e.g. "home"). */
 
 const sizes = exports.sizes = ["tiny", "small", "medium", "large", "big", "huge"];
+/** Named size. Icons also accept a number: the icon size in pixels. */
+
 const themes = exports.themes = ["light", "dark", "auto", "none"];
 
 /**
@@ -138,12 +140,24 @@ const Icon = /*#__PURE__*/(0, _react.forwardRef)(function Icon({
   // An explicit aria-label wins; clickable icons always need a name,
   // others without a label are decorative.
   const ariaLabel = rest["aria-label"] || label || tooltip || (clickable ? name : undefined);
-  if (color) {
+  let px;
+  if (typeof size === "number") {
+    if (Number.isFinite(size) && size > 0) {
+      px = size;
+    } else {
+      console.error('Invalid icon size "' + size + '".');
+      size = "medium";
+    }
+  }
+  if (color || px && theme !== "none") {
     rest.style = {
-      ...(theme === "none" ? {
+      ...(color && (theme === "none" ? {
         fill: color
       } : {
         "--crud-icon-color": color
+      })),
+      ...(px && theme !== "none" && {
+        "--crud-icon-size": px + "px"
       }),
       ...rest.style
     };
@@ -158,6 +172,10 @@ const Icon = /*#__PURE__*/(0, _react.forwardRef)(function Icon({
       if (onClick && !disabled) onClick(evt);
     };
     return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("svg", {
+      ...(px && {
+        width: px,
+        height: px
+      }),
       ...svgRest,
       ref: ref,
       className: className,
@@ -193,7 +211,7 @@ const Icon = /*#__PURE__*/(0, _react.forwardRef)(function Icon({
       }, void 0, false)]
     }, void 0, true);
   }
-  const css = cx("crud-icon", size, className, theme, disabled && "disabled");
+  const css = cx("crud-icon", px ? "crud-icon-custom-size" : size, className, theme, disabled && "disabled");
   const content = /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)(_jsxDevRuntime.Fragment, {
     children: [/*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("svg", {
       viewBox: "0 0 24 24",

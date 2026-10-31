@@ -171,6 +171,16 @@
       left: 10px;
     }
   }
+  // numeric size: size={n} sets --crud-icon-size (icon size), plus 10px padding
+  &.crud-icon-custom-size {
+    @include square(calc(var(--crud-icon-size) + 20px));
+    > svg {
+      @include square(var(--crud-icon-size));
+    }
+    > .crud-icon-tooltip {
+      top: calc(var(--crud-icon-size) + 20px);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

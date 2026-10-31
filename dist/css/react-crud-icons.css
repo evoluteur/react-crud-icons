@@ -176,6 +176,17 @@
   top: 138px;
   left: 10px;
 }
+.crud-icon.crud-icon-custom-size {
+  height: calc(var(--crud-icon-size) + 20px);
+  width: calc(var(--crud-icon-size) + 20px);
+}
+.crud-icon.crud-icon-custom-size > svg {
+  height: var(--crud-icon-size);
+  width: var(--crud-icon-size);
+}
+.crud-icon.crud-icon-custom-size > .crud-icon-tooltip {
+  top: calc(var(--crud-icon-size) + 20px);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .crud-icon,

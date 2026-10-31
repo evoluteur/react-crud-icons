@@ -22,7 +22,7 @@ To disable the icon hover effect, set theme = "none". It will only render the SV
 
 ### 6 Sizes
 
-Sizes: tiny, small, medium, large, big, huge.
+Sizes: tiny, small, medium, large, big, huge. Any other size can be set in pixels, for example size={20}.
 
 ![Screenshot](screenshots/sizes.png)
 
@@ -101,7 +101,7 @@ const name: IconName = "edit"; // "edti" would be a compile error
 | Prop      | Description              |
 |-----------|--------------------------|
 | name      | Possible values: "account", "add", "add2", "alert", "apps", "arrow-left", "arrow-right", "bars", "browse", "calendar", "cards", "check", "chevron-down", "chevron-up", "clone", "close", "collapse", "comment", "comments", "compare", "copy", "dashboard", "delete", "documentation", "dots", "dots-v", "down", "download", "drag", "edit", "error", "expand", "export", "favorite", "filter", "help", "hide", "history", "home", "home-circle", "image", "import", "info", "json", "link", "list", "list-bulleted", "lock", "lock-open", "map-marker", "moon", "paperclip", "pie", "print", "remove", "save", "search", "settings", "show", "sort", "stats", "sun", "treemap", "undo", "up", "upload", "wand". |
-| size      | Possible values: "tiny", "small", "medium", "large", "big", "huge". |
+| size      | Possible values: "tiny", "small", "medium", "large", "big", "huge", or a number for the icon size in pixels (10px of padding is added around it, so size={26} matches "medium"). With theme="none", a number sets the SVG width and height. |
 | theme     | Possible values: "light", "dark", "auto" (follows the system light/dark setting). Use theme="none" to display raw SVG without the CSS classes and hover effect.|
 | color     | Icon color (any CSS color). Sets the `--crud-icon-color` CSS variable (or the SVG fill when theme="none"). |
 | tooltip   | Tooltip text shown on hover and keyboard focus (also used as the accessible label). |

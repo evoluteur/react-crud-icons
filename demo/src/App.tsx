@@ -239,7 +239,8 @@ function App() {
                   <td>size</td>
                   <td>
                     Possible values: "tiny", "small", "medium", "large", "big",
-                    "huge".
+                    "huge", or a number for the icon size in pixels (e.g.
+                    size=&#123;20&#125;).
                   </td>
                 </tr>
                 <tr>
