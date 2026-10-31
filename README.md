@@ -183,7 +183,27 @@ export const Icon = createIconSet({
 <Icon name="rocket" tooltip="Launch" onClick={launch} />;
 ```
 
-`Icon.names` lists the names in a set. Leaving out `...defaultIcons` keeps only your icons, and bundlers then drop the built-in icon paths from your app.
+`Icon.names` lists the names in a set.
+
+## Smaller bundles
+
+The default `Icon` includes all the built-in icons (about 20 KB minified). Each built-in icon is also exported on its own, named `icon` + the icon name in PascalCase (`edit` → `iconEdit`, `arrow-left` → `iconArrowLeft`). An icon set built from just the icons you use lets bundlers (Vite, webpack, esbuild, Rollup...) drop all the others:
+
+```jsx
+// icons.js
+import { createIconSet, iconEdit, iconSave, iconDelete } from "react-crud-icons";
+
+export const Icon = createIconSet({
+  edit: iconEdit,
+  save: iconSave,
+  delete: iconDelete,
+});
+
+// anywhere
+<Icon name="save" tooltip="Save" onClick={save} />;
+```
+
+With three icons, the library adds about 3-4 KB minified to an app instead of 20 KB. Tree-shaking needs the ES module build (used automatically by modern bundlers); `require()` always loads everything.
 
 ## Theming with CSS variables
 
