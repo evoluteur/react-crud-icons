@@ -208,6 +208,15 @@ export interface IconProps extends PassThroughProps {
   label?: string;
   /** Disable click event (icon in grey) */
   disabled?: boolean;
+  /**
+   * Toggled-on state (e.g. favorite, lock): highlighted icon.
+   * Clickable icons also expose it to screen readers with aria-pressed.
+   */
+  active?: boolean;
+  /** Small count bubble on the corner (e.g. 3 comments). Numbers above 99 show as "99+". */
+  badge?: number | string;
+  /** Busy state: shows a spinner ring and ignores clicks (e.g. while saving). */
+  loading?: boolean;
   /** Callback function triggered when icon is clicked (or activated with Enter/Space) */
   onClick?: (event: IconClickEvent) => void;
   /** Extra CSS class */
@@ -233,6 +242,9 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
     tooltipPlacement = "bottom",
     label,
     disabled = false,
+    active,
+    badge,
+    loading = false,
     onClick,
     className,
     color,
@@ -245,10 +257,27 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
     console.error('Invalid icon name "' + name + '".');
   }
   const clickable = !!onClick;
+  const badgeText =
+    badge === undefined || badge === null || badge === ""
+      ? undefined
+      : typeof badge === "number" && badge > 99
+        ? "99+"
+        : String(badge);
   // An explicit aria-label wins; clickable icons always need a name,
-  // others without a label are decorative.
+  // others without a label are decorative. The badge is read after the name.
+  const baseLabel =
+    label || tooltip || (clickable || badgeText ? name : undefined);
   const ariaLabel =
-    rest["aria-label"] || label || tooltip || (clickable ? name : undefined);
+    rest["aria-label"] ||
+    (badgeText && baseLabel ? baseLabel + " (" + badgeText + ")" : baseLabel);
+  const inactive = disabled || loading;
+  // State attributes for clickable icons
+  const stateProps = clickable
+    ? {
+        "aria-pressed": active === undefined ? undefined : active,
+        "aria-busy": loading || undefined,
+      }
+    : {};
   let px: number | undefined;
   if (typeof size === "number") {
     if (Number.isFinite(size) && size > 0) {
@@ -271,7 +300,7 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
     // Raw SVG (no CSS): made keyboard-accessible when clickable.
     const { onKeyDown, ...svgRest } = rest;
     const activate = (evt: IconClickEvent) => {
-      if (onClick && !disabled) onClick(evt);
+      if (onClick && !inactive) onClick(evt);
     };
     return (
       <svg
@@ -288,6 +317,7 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
               tabIndex: rest.tabIndex ?? 0,
               "aria-label": ariaLabel,
               "aria-disabled": disabled || undefined,
+              ...stateProps,
               onClick: activate,
               onKeyDown: (evt: KeyboardEvent<SVGSVGElement>) => {
                 onKeyDown?.(evt as unknown as KeyboardEvent<HTMLElement>);
@@ -319,6 +349,8 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
     className,
     theme,
     disabled && "disabled",
+    active && "active",
+    loading && "loading",
   );
   const content = (
     <>
@@ -338,6 +370,12 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
           {tooltip}
         </span>
       ) : null}
+      {badgeText ? (
+        // Visual only: the count is part of the accessible label.
+        <span className="crud-icon-badge" aria-hidden="true">
+          {badgeText}
+        </span>
+      ) : null}
     </>
   );
 
@@ -354,8 +392,9 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
         className={css}
         aria-label={ariaLabel}
         aria-disabled={disabled || undefined}
+        {...stateProps}
         onClick={(evt) => {
-          if (!disabled) onClick(evt);
+          if (!inactive) onClick(evt);
         }}
       >
         {content}

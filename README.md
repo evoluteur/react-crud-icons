@@ -108,6 +108,9 @@ const name: IconName = "edit"; // "edti" would be a compile error
 | tooltipPlacement | Tooltip position: "bottom" (default), "top", "left", or "right". |
 | label     | Accessible label for screen readers. Defaults to the tooltip, then to the icon name for clickable icons. |
 | disabled  | Disable click event (icon in grey). |
+| active    | Toggled-on state (e.g. favorite, lock): the icon is highlighted. Clickable icons also report it to screen readers (aria-pressed). |
+| badge     | Small count bubble on the corner (number or short text, e.g. 3 or "new"). Numbers above 99 show as "99+". The badge is included in the accessible label. |
+| loading   | Busy state: dims the icon, shows a spinner ring, and ignores clicks (e.g. while saving). |
 | onClick   | Callback function triggered when icon is clicked. If empty, there will be no hover effect on the icon. |
 | className | Additional CSS class name. |
 
@@ -141,6 +144,11 @@ Colors can be customized with CSS variables, set on the icons or on any parent e
 | `--crud-icon-tooltip-color`  | Tooltip text color.                           |
 | `--crud-icon-tooltip-bg`     | Tooltip background color.                     |
 | `--crud-icon-radius`         | Corner radius of the hover background (default `50%`). |
+| `--crud-icon-active-color`   | Icon color when active.                       |
+| `--crud-icon-active-bg`      | Background color when active.                 |
+| `--crud-icon-badge-color`    | Badge text color.                             |
+| `--crud-icon-badge-bg`       | Badge background color.                       |
+| `--crud-icon-loading-color`  | Spinner ring color (defaults to the icon color). |
 
 ```css
 .toolbar {

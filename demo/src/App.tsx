@@ -285,6 +285,27 @@ function App() {
                   <td>Disable click event (change icon color to grey).</td>
                 </tr>
                 <tr>
+                  <td>active</td>
+                  <td>
+                    Toggled-on state (e.g. favorite, lock): highlighted icon,
+                    reported to screen readers as pressed.
+                  </td>
+                </tr>
+                <tr>
+                  <td>badge</td>
+                  <td>
+                    Small count bubble on the corner (e.g. 3 or "new"). Numbers
+                    above 99 show as "99+".
+                  </td>
+                </tr>
+                <tr>
+                  <td>loading</td>
+                  <td>
+                    Busy state: dims the icon, shows a spinner ring, and ignores
+                    clicks.
+                  </td>
+                </tr>
+                <tr>
                   <td>onClick</td>
                   <td>
                     Callback function triggered when icon is clicked. If empty,

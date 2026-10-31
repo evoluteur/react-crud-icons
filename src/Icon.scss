@@ -15,6 +15,11 @@
   --crud-icon-tooltip-color    tooltip text color
   --crud-icon-tooltip-bg       tooltip background color
   --crud-icon-radius           corner radius of the hover background (default 50%)
+  --crud-icon-active-color     icon color when active (toggled on)
+  --crud-icon-active-bg        background color when active
+  --crud-icon-badge-color      badge text color
+  --crud-icon-badge-bg         badge background color
+  --crud-icon-loading-color    spinner ring color (defaults to the icon color)
 */
 
 // Theme defaults, used when the matching variable isn't set.
@@ -24,6 +29,8 @@
   --_hover-bg: var(--crud-icon-hover-bg, #eeeeee);
   --_disabled-color: var(--crud-icon-disabled-color, silver);
   --_focus-ring: var(--crud-icon-focus-ring, #1a73e8);
+  --_active-color: var(--crud-icon-active-color, #1a73e8);
+  --_active-bg: var(--crud-icon-active-bg, #e8f0fe);
 }
 @mixin dark-theme {
   --_color: var(--crud-icon-color, #fafafa);
@@ -31,6 +38,8 @@
   --_hover-bg: var(--crud-icon-hover-bg, #616161);
   --_disabled-color: var(--crud-icon-disabled-color, silver);
   --_focus-ring: var(--crud-icon-focus-ring, #8ab4f8);
+  --_active-color: var(--crud-icon-active-color, #8ab4f8);
+  --_active-bg: var(--crud-icon-active-bg, #3c4043);
 }
 
 .crud-icon {
@@ -110,6 +119,49 @@
       fill: var(--_hover-color);
     }
   }
+  // active (toggled on): stays highlighted, including on hover
+  &.active:not(.disabled) {
+    background-color: var(--_active-bg);
+    > svg {
+      fill: var(--_active-color);
+    }
+  }
+  // badge (count bubble)
+  > .crud-icon-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    box-sizing: border-box;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    font-style: normal;
+    line-height: 16px;
+    text-align: center;
+    color: var(--crud-icon-badge-color, white);
+    background-color: var(--crud-icon-badge-bg, #d93025);
+    pointer-events: none;
+  }
+  // loading: dimmed icon with a spinner ring
+  &.loading {
+    cursor: progress;
+    > svg {
+      opacity: 0.5;
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border: 2px solid transparent;
+      border-top-color: var(--crud-icon-loading-color, var(--_color));
+      border-radius: 50%;
+      animation: crud-icon-spin 0.8s linear infinite;
+      pointer-events: none;
+    }
+  }
   @mixin square($heightAndWidth) {
     height: $heightAndWidth;
     width: $heightAndWidth;
@@ -183,6 +235,12 @@
   }
 }
 
+@keyframes crud-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 // Tooltip placement (after the size rules, which set the default "bottom" position)
 .crud-icon > .crud-icon-tooltip {
   &.crud-icon-tooltip-top {
@@ -208,5 +266,9 @@
   .crud-icon,
   .crud-icon > .crud-icon-tooltip {
     transition: none !important;
+  }
+  // keep the ring visible but slow it down
+  .crud-icon.loading::after {
+    animation-duration: 3s;
   }
 }
