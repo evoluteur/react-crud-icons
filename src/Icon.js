@@ -18,7 +18,6 @@
 
 */
 
-import React from "react";
 import PropTypes from "prop-types";
 
 //import './Icon.scss'
@@ -147,7 +146,7 @@ const svgCmp = (path, onClick, css) => (
     viewBox="0 0 24 24"
     aria-hidden="true"
     role="presentation"
-    onClick={onClick ? onClick : null}
+    onClick={onClick || undefined}
   >
     <path d={path}></path>
   </svg>
@@ -172,14 +171,9 @@ export default function Icon({
     return svgCmp(path, onClick, className);
   } else {
     const props = {
-      className:
-        "crud-icon " +
-        size +
-        " " +
-        className +
-        " " +
-        theme +
-        (!!disabled ? " disabled" : ""),
+      className: ["crud-icon", size, className, theme, disabled && "disabled"]
+        .filter(Boolean)
+        .join(" "),
       "data-id": id || name,
     };
     if (id) {
@@ -189,7 +183,7 @@ export default function Icon({
       props.tabIndex = 0;
       props.onClick = onClick;
       props.onKeyUp = (evt) => {
-        if (evt.keyCode === 13) {
+        if (evt.key === "Enter") {
           onClick(evt);
         }
       };
@@ -219,5 +213,7 @@ Icon.propTypes = {
   onClick: PropTypes.func,
   /** Extra CSS class */
   className: PropTypes.string,
+  /** Optional id (also used for data-id) */
+  id: PropTypes.string,
 };
 

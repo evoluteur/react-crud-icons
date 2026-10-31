@@ -1,33 +1,59 @@
 {
   "name": "react-crud-icons",
-  "version": "1.2.3",
+  "version": "1.3.0",
   "description": "Set of SVG icons for CRUD applications packaged as a React component",
   "repository": {
     "type": "git",
-    "url": "git://github.com/evoluteur/react-crud-icons.git"
+    "url": "git+https://github.com/evoluteur/react-crud-icons.git"
   },
   "copyright": "(c) 2025 Olivier Giulieri",
   "homepage": "https://evoluteur.github.io/react-crud-icons",
+  "bugs": "https://github.com/evoluteur/react-crud-icons/issues",
   "author": "Olivier Giulieri (https://evoluteur.github.io/)",
   "license": "MIT",
   "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./css": "./dist/css/react-crud-icons.css",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "npm run build-js | npm run build-css",
-    "build-js": "./node_modules/.bin/babel src --out-file dist/index.js",
-    "build-css": "node-sass --include-path src src/Icon.scss dist/css/react-crud-icons.css"
+    "build": "npm run build:cjs && npm run build:esm && npm run build:css",
+    "build:cjs": "babel src/Icon.js --out-file dist/index.js",
+    "build:esm": "BABEL_ENV=esm babel src/Icon.js --out-file dist/index.mjs",
+    "build:css": "sass --no-source-map src/Icon.scss dist/css/react-crud-icons.css",
+    "build:demo": "npm --prefix demo run build",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=17.0.0"
   },
   "dependencies": {
     "prop-types": "^15.8.1"
   },
   "devDependencies": {
-    "@babel/cli": "^7.22.5",
-    "@babel/core": "^7.22.5",
-    "@babel/preset-env": "^7.22.5",
-    "@babel/preset-react": "^7.22.5",
-    "node-sass": "^8.0.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "@babel/cli": "^8.0.6",
+    "@babel/core": "^8.0.10",
+    "@babel/preset-env": "^8.0.7",
+    "@babel/preset-react": "^8.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sass": "^1.107.1"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   },
   "keywords": [
     "CRUD",

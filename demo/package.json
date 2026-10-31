@@ -1,46 +1,38 @@
 {
   "name": "react-crud-icons-demo",
-  "version": "1.2.3",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
   "description": "React-CRUD-Icons Demo",
   "license": "MIT",
-  "homepage": "./",
   "author": "Olivier Giulieri (https://evoluteur.github.io/)",
   "copyright": "(c) 2025 Olivier Giulieri",
-  "home": "",
   "repository": {
     "type": "git",
-    "url": "git://github.com/evoluteur/react-crud-icons.git"
-  },
-  "dependencies": {
-    "react": "^18.2.0",
-    "react-crud-icons": "1.2.2",
-    "react-dom": "^18.2.0",
-    "react-scripts": "^5.0.1",
-    "node-sass": "^8.0.0"
-  },
-  "devDependencies": {
-    "prettier": "^3.1.0",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-prettier": "^3.4.0",
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11"
+    "url": "git+https://github.com/evoluteur/react-crud-icons.git"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "BUILD_PATH='../docs' react-scripts build"
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint ."
   },
-  "eslintConfig": {
-    "extends": "react-app"
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-crud-icons": "file:..",
+    "react-dom": "^19.3.1"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "sass": "^1.107.1",
+    "vite": "^8.3.5"
   }
 }

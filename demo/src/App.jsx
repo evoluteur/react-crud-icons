@@ -1,8 +1,7 @@
-import React from "react";
 import pkg from "../package.json";
 import Icon, { keys } from "react-crud-icons";
 import { useState } from "react";
-import Footer from "./Footer";
+import Footer from "./components/Footer";
 
 import "react-crud-icons/dist/css/react-crud-icons.css";
 
@@ -176,8 +175,8 @@ function App() {
             <code>npm install react-crud-icons --save</code>
 
             <p>
-              You’ll need to install React and PropTypes separately since those
-              dependencies aren't included in the package.
+              React (version 17 or later) is a peer dependency and must be
+              installed in your project.
             </p>
           </section>
 
@@ -192,12 +191,11 @@ function App() {
             </p>
 
             <code>
-              import React from "react";
-              <br />
+                            <br />
               import Icon from "react-crud-icons";
               <br />
               <br />
-              import "react-crud-icons/dist/react-crud-icons.css";
+              import "react-crud-icons/dist/css/react-crud-icons.css";
               <br />
               <br />
               const ExampleComponent = () =&gt; {"("}

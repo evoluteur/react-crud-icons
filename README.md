@@ -37,14 +37,25 @@ The package can be installed via [npm](https://www.npmjs.com/package/react-crud-
 npm install react-crud-icons --save
 ```
 
-You’ll need to install React and PropTypes separately since those dependencies aren't included in the package.
+React (version 17 or later) is a peer dependency and must be installed in your project.
 
-To rebuild the project:
+To rebuild the library (Node.js 22.18+):
 
 ```
 npm install
 npm run build
 ```
+
+To run or rebuild the demo (built with [Vite](https://vite.dev/) into the `docs` folder):
+
+```
+cd demo
+npm install
+npm start       # dev server
+npm run build   # production build into ../docs
+```
+
+Or from the project root: `npm run build:demo`. GitHub Pages serves the site from the `docs` folder of the `main` branch.
 
 ## Usage
 
@@ -54,7 +65,7 @@ Below is a simple example of how to use the component in a React view. You will 
 import React from "react";
 import Icon from "react-crud-icons";
 
-import "react-crud-icons/dist/react-crud-icons.css";
+import "react-crud-icons/dist/css/react-crud-icons.css";
 
 const ExampleComponent = () => (
   <Icon
@@ -71,6 +82,7 @@ Notes:
 
 - Icons only take focus on tab when the "onClick" property is set and they are not disabled.
 - The component uses inline SVG for faster display.
+- The package ships both ES module and CommonJS builds. The CSS can also be imported as `react-crud-icons/css`.
 
 ## Properties
 
@@ -89,7 +101,7 @@ Notes:
 
 Copyright (c) 2026 [Olivier Giulieri](https://evoluteur.github.io/).
 
-React-CRUD-Icons is Open Source wih [MIT license](http://github.com/evoluteur/react-crud-icons/blob/master/LICENSE).
+React-CRUD-Icons is Open Source with [MIT license](http://github.com/evoluteur/react-crud-icons/blob/master/LICENSE).
 
 To suggest a feature or report a bug: [https://github.com/evoluteur/react-crud-icons/issues](https://github.com/evoluteur/react-crud-icons/issues)
 

@@ -1,4 +1,3 @@
-import React from "react";
 import Icon, { keys } from "react-crud-icons";
 
 import "./CRUD_Icons.scss";
