@@ -1,22 +1,29 @@
 {
   "name": "react-crud-icons",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "description": "Set of SVG icons for CRUD applications packaged as a React component",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/evoluteur/react-crud-icons.git"
   },
-  "copyright": "(c) 2025 Olivier Giulieri",
+  "copyright": "(c) 2026 Olivier Giulieri",
   "homepage": "https://evoluteur.github.io/react-crud-icons",
   "bugs": "https://github.com/evoluteur/react-crud-icons/issues",
   "author": "Olivier Giulieri (https://evoluteur.github.io/)",
   "license": "MIT",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
     },
     "./css": "./dist/css/react-crud-icons.css",
     "./dist/*": "./dist/*",
@@ -30,27 +37,29 @@
     "*.css"
   ],
   "scripts": {
-    "build": "npm run build:cjs && npm run build:esm && npm run build:css",
-    "build:cjs": "babel src/Icon.js --out-file dist/index.js",
-    "build:esm": "BABEL_ENV=esm babel src/Icon.js --out-file dist/index.mjs",
+    "build": "npm run build:cjs && npm run build:esm && npm run build:types && npm run build:css",
+    "build:cjs": "babel src/Icon.tsx --out-file dist/index.js",
+    "build:esm": "BABEL_ENV=esm babel src/Icon.tsx --out-file dist/index.mjs",
+    "build:types": "tsc -p tsconfig.json && node scripts/types.mjs",
     "build:css": "sass --no-source-map src/Icon.scss dist/css/react-crud-icons.css",
     "build:demo": "npm --prefix demo run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
     "react": ">=17.0.0"
-  },
-  "dependencies": {
-    "prop-types": "^15.8.1"
   },
   "devDependencies": {
     "@babel/cli": "^8.0.6",
     "@babel/core": "^8.0.10",
     "@babel/preset-env": "^8.0.7",
     "@babel/preset-react": "^8.0.1",
+    "@babel/preset-typescript": "^8.0.7",
+    "@types/react": "^19.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sass": "^1.107.1"
+    "sass": "^1.107.1",
+    "typescript": "~6.0.3"
   },
   "engines": {
     "node": ">=22.18.0"
@@ -66,6 +75,7 @@
     "ui",
     "toolbar",
     "material",
-    "theme"
+    "theme",
+    "typescript"
   ]
 }

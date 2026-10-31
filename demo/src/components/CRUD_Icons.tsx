@@ -1,8 +1,7 @@
-import Icon, { keys } from "react-crud-icons";
+import Icon, { keys, sizes } from "react-crud-icons";
 
 import "./CRUD_Icons.scss";
 
-const sizes = ["tiny", "small", "medium", "large", "big", "huge"];
 
 //<div><Icon name="edit" size="tiny" tooltip="tiny" theme="light" /><div>tiny</div></div>
 

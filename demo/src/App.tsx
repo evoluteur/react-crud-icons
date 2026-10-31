@@ -1,46 +1,41 @@
 import pkg from "../package.json";
-import Icon, { keys } from "react-crud-icons";
+import Icon, { keys, sizes } from "react-crud-icons";
+import type { IconSize, IconTheme } from "react-crud-icons";
 import { useState } from "react";
+import type { ChangeEvent } from "react";
 import Footer from "./components/Footer";
 
 import "react-crud-icons/dist/css/react-crud-icons.css";
 
 import "./App.scss";
 
-const sizes = ["tiny", "small", "medium", "large", "big", "huge"];
 const noOp = () => {};
 
 function App() {
-  const [search, setSearch] = useState(null);
-  const [size, setSize] = useState("medium");
-  const [theme, setTheme] = useState("light");
+  const [search, setSearch] = useState<string | null>(null);
+  const [size, setSize] = useState<IconSize>("medium");
+  const [theme, setTheme] = useState<IconTheme>("light");
   const [nameVisible, setNameVisible] = useState(false);
 
-  const onChangeSize = (evt) => {
-    const ddSize = evt.target.selectedOptions[0].value;
-    setSize(ddSize.toLowerCase());
+  const onChangeSize = (evt: ChangeEvent<HTMLSelectElement>) => {
+    setSize(evt.target.value as IconSize);
   };
 
-  const onChangeTheme = (evt) => {
-    const t = evt.target;
-    let ddTheme = t.selectedOptions[0].value;
-    if (ddTheme.startsWith("none")) {
-      ddTheme = "none";
-    }
-    setTheme(ddTheme);
+  const onChangeTheme = (evt: ChangeEvent<HTMLSelectElement>) => {
+    setTheme(evt.target.value as IconTheme);
   };
 
-  const onSearch = (evt) => {
+  const onSearch = (evt: ChangeEvent<HTMLInputElement>) => {
     const nSearch = evt.target.value;
     setSearch(nSearch.toLowerCase());
   };
 
-  const onToggleName = (evt) => {
+  const onToggleName = (evt: ChangeEvent<HTMLInputElement>) => {
     const bChecked = evt.target.checked;
     setNameVisible(bChecked);
   };
 
-  const getFilteredIcons = (searchString) => {
+  const getFilteredIcons = (searchString: string | null) => {
     const mkeys = searchString
       ? keys.filter((k) => k.includes(searchString))
       : keys;

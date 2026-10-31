@@ -39,7 +39,7 @@ npm install react-crud-icons --save
 
 React (version 17 or later) is a peer dependency and must be installed in your project.
 
-To rebuild the library (Node.js 22.18+):
+To rebuild the library (Node.js 22.18+; source in `src/Icon.tsx`):
 
 ```
 npm install
@@ -83,6 +83,17 @@ Notes:
 - Icons only take focus on tab when the "onClick" property is set and they are not disabled.
 - The component uses inline SVG for faster display.
 - The package ships both ES module and CommonJS builds. The CSS can also be imported as `react-crud-icons/css`.
+
+## TypeScript
+
+The package is written in TypeScript and ships its own type definitions, so icon names are type-checked and autocompleted.
+
+```tsx
+import Icon, { keys, sizes } from "react-crud-icons";
+import type { IconName, IconProps, IconSize, IconTheme } from "react-crud-icons";
+
+const name: IconName = "edit"; // "edti" would be a compile error
+```
 
 ## Properties
 

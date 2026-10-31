@@ -4,10 +4,8 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = Icon;
-exports.keys = void 0;
-var _propTypes = _interopRequireDefault(require("prop-types"));
+exports.themes = exports.sizes = exports.keys = void 0;
 var _jsxDevRuntime = require("react/jsx-dev-runtime");
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 /*
   ___             _
  | _ \___ __ _ __| |_
@@ -28,10 +26,9 @@ function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e
 
 */
 
-//import './Icon.scss'
-
 // The SVG icons are hand-picked among thousands from https://materialdesignicons.com/
 // The code is partially based on https://medium.com/recraftrelic/building-a-react-component-as-a-npm-module-18308d4ccde9
+
 const svgPaths = {
   "arrow-left": "M2,12A10,10 0 0,1 12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12M18,11H10L13.5,7.5L12.08,6.08L6.16,12L12.08,17.92L13.5,16.5L10,13H18V11Z",
   "arrow-right": "M22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2A10,10 0 0,1 22,12M6,13H14L10.5,16.5L11.92,17.92L17.84,12L11.92,6.08L10.5,7.5L14,11H6V13Z",
@@ -104,6 +101,12 @@ const svgPaths = {
   documentation: "M12 14.27L10.64 13C9.09 11.57 7.16 10.57 5 10.18V17.13C7.61 17.47 10 18.47 12 19.95C14 18.47 16.39 17.47 19 17.13V10.18C16.84 10.57 14.91 11.57 13.36 13M19 8.15C19.65 8.05 20.32 8 21 8V19C17.5 19 14.36 20.35 12 22.54C9.64 20.35 6.5 19 3 19V8C3.68 8 4.35 8.05 5 8.15C7.69 8.56 10.1 9.78 12 11.54C13.9 9.78 16.31 8.56 19 8.15M12 6C12.27 6 12.5 5.9 12.71 5.71C12.9 5.5 13 5.27 13 5S12.9 4.5 12.71 4.29C12.5 4.11 12.27 4 12 4S11.5 4.11 11.29 4.29C11.11 4.5 11 4.74 11 5S11.11 5.5 11.29 5.71C11.5 5.9 11.74 6 12 6M14.12 7.12C13.56 7.68 12.8 8 12 8S10.44 7.68 9.88 7.12C9.32 6.56 9 5.8 9 5S9.32 3.44 9.88 2.88C10.44 2.32 11.2 2 12 2S13.56 2.32 14.12 2.88 15 4.2 15 5 14.68 6.56 14.12 7.12Z",
   wand: "M7.5,5.6L5,7L6.4,4.5L5,2L7.5,3.4L10,2L8.6,4.5L10,7L7.5,5.6M19.5,15.4L22,14L20.6,16.5L22,19L19.5,17.6L17,19L18.4,16.5L17,14L19.5,15.4M22,2L20.6,4.5L22,7L19.5,5.6L17,7L18.4,4.5L17,2L19.5,3.4L22,2M13.34,12.78L15.78,10.34L13.66,8.22L11.22,10.66L13.34,12.78M14.37,7.29L16.71,9.63C17.1,10 17.1,10.65 16.71,11.04L5.04,22.71C4.65,23.1 4,23.1 3.63,22.71L1.29,20.37C0.9,20 0.9,19.35 1.29,18.96L12.96,7.29C13.35,6.9 14,6.9 14.37,7.29Z"
 };
+
+/** Name of an icon (e.g. "home"). */
+
+const sizes = exports.sizes = ["tiny", "small", "medium", "large", "big", "huge"];
+const themes = exports.themes = ["light", "dark", "none"];
+/** Sorted list of all icon names. */
 const keys = exports.keys = Object.keys(svgPaths).sort();
 const svgCmp = (path, onClick, css) => /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("svg", {
   className: css,
@@ -111,7 +114,7 @@ const svgCmp = (path, onClick, css) => /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("
   viewBox: "0 0 24 24",
   "aria-hidden": "true",
   role: "presentation",
-  onClick: onClick || undefined,
+  onClick: onClick,
   children: /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("path", {
     d: path
   }, void 0, false)
@@ -124,57 +127,37 @@ function Icon({
   tooltip,
   disabled = false,
   onClick,
-  className = null,
-  color
+  className
 }) {
-  const path = svgPaths[name] || null;
+  const path = svgPaths[name];
   if (!path) {
     console.error('Invalid icon name "' + name + '".');
   }
   if (theme === "none") {
     return svgCmp(path, onClick, className);
-  } else {
-    const props = {
-      className: ["crud-icon", size, className, theme, disabled && "disabled"].filter(Boolean).join(" "),
-      "data-id": id || name
-    };
-    if (id) {
-      props.id = id;
-    }
-    if (onClick && !disabled) {
-      props.tabIndex = 0;
-      props.onClick = onClick;
-      props.onKeyUp = evt => {
-        if (evt.key === "Enter") {
-          onClick(evt);
-        }
-      };
-    }
-    return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("i", {
-      ...props,
-      role: onClick ? "button" : "img",
-      children: [svgCmp(path), tooltip ? /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("div", {
-        role: "tooltip",
-        children: tooltip
-      }, void 0, false) : null]
-    }, void 0, true);
   }
+  const props = {
+    className: ["crud-icon", size, className, theme, disabled && "disabled"].filter(Boolean).join(" "),
+    "data-id": id || name
+  };
+  if (id) {
+    props.id = id;
+  }
+  if (onClick && !disabled) {
+    props.tabIndex = 0;
+    props.onClick = onClick;
+    props.onKeyUp = evt => {
+      if (evt.key === "Enter") {
+        onClick(evt);
+      }
+    };
+  }
+  return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("i", {
+    ...props,
+    role: onClick ? "button" : "img",
+    children: [svgCmp(path), tooltip ? /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("div", {
+      role: "tooltip",
+      children: tooltip
+    }, void 0, false) : null]
+  }, void 0, true);
 }
-Icon.propTypes = {
-  /** Name of the icon (i.e. "home") */
-  name: _propTypes.default.oneOf(keys).isRequired,
-  /** Icon size (i.e. "medium") */
-  size: _propTypes.default.oneOf(["tiny", "small", "medium", "large", "big", "huge"]),
-  /** Light or dark theme */
-  theme: _propTypes.default.oneOf(["light", "dark", "none"]),
-  /** Tooltip on hover */
-  tooltip: _propTypes.default.string,
-  /** Disable click event (icon in grey) */
-  disabled: _propTypes.default.bool,
-  /** Callback function triggered when icon is clicked */
-  onClick: _propTypes.default.func,
-  /** Extra CSS class */
-  className: _propTypes.default.string,
-  /** Optional id (also used for data-id) */
-  id: _propTypes.default.string
-};
