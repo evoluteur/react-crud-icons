@@ -267,6 +267,13 @@ function App() {
                   </td>
                 </tr>
                 <tr>
+                  <td>tooltipPlacement</td>
+                  <td>
+                    Tooltip position: "bottom" (default), "top", "left", or
+                    "right".
+                  </td>
+                </tr>
+                <tr>
                   <td>label</td>
                   <td>
                     Accessible label for screen readers. Defaults to the

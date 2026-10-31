@@ -105,6 +105,7 @@ const name: IconName = "edit"; // "edti" would be a compile error
 | theme     | Possible values: "light", "dark", "auto" (follows the system light/dark setting). Use theme="none" to display raw SVG without the CSS classes and hover effect.|
 | color     | Icon color (any CSS color). Sets the `--crud-icon-color` CSS variable (or the SVG fill when theme="none"). |
 | tooltip   | Tooltip text shown on hover and keyboard focus (also used as the accessible label). |
+| tooltipPlacement | Tooltip position: "bottom" (default), "top", "left", or "right". |
 | label     | Accessible label for screen readers. Defaults to the tooltip, then to the icon name for clickable icons. |
 | disabled  | Disable click event (icon in grey). |
 | onClick   | Callback function triggered when icon is clicked. If empty, there will be no hover effect on the icon. |

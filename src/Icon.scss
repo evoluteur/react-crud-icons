@@ -183,6 +183,27 @@
   }
 }
 
+// Tooltip placement (after the size rules, which set the default "bottom" position)
+.crud-icon > .crud-icon-tooltip {
+  &.crud-icon-tooltip-top {
+    top: auto;
+    bottom: calc(100% + 2px);
+  }
+  &.crud-icon-tooltip-left,
+  &.crud-icon-tooltip-right {
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+  &.crud-icon-tooltip-left {
+    left: auto;
+    right: calc(100% + 2px);
+  }
+  &.crud-icon-tooltip-right {
+    left: calc(100% + 2px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .crud-icon,
   .crud-icon > .crud-icon-tooltip {

@@ -157,6 +157,9 @@ export const sizes = [
 /** Named size. Icons also accept a number: the icon size in pixels. */
 export type IconSize = (typeof sizes)[number];
 
+export const tooltipPlacements = ["bottom", "top", "left", "right"] as const;
+export type TooltipPlacement = (typeof tooltipPlacements)[number];
+
 export const themes = ["light", "dark", "auto", "none"] as const;
 export type IconTheme = (typeof themes)[number];
 
@@ -195,6 +198,8 @@ export interface IconProps extends PassThroughProps {
   color?: string;
   /** Tooltip on hover and keyboard focus (also used as the accessible label) */
   tooltip?: string;
+  /** Tooltip position relative to the icon (default "bottom") */
+  tooltipPlacement?: TooltipPlacement;
   /**
    * Accessible label read by screen readers.
    * Defaults to the tooltip; clickable icons fall back to the icon name.
@@ -225,6 +230,7 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
     size = "medium",
     theme = "light",
     tooltip,
+    tooltipPlacement = "bottom",
     label,
     disabled = false,
     onClick,
@@ -321,7 +327,14 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
       </svg>
       {tooltip ? (
         // Visual only: the same text is the element's accessible label.
-        <span className="crud-icon-tooltip" aria-hidden="true">
+        <span
+          className={cx(
+            "crud-icon-tooltip",
+            tooltipPlacement !== "bottom" &&
+              "crud-icon-tooltip-" + tooltipPlacement,
+          )}
+          aria-hidden="true"
+        >
           {tooltip}
         </span>
       ) : null}
