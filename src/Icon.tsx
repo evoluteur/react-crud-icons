@@ -20,6 +20,7 @@
 
 import { forwardRef } from "react";
 import type {
+  CSSProperties,
   HTMLAttributes,
   KeyboardEvent,
   MouseEvent,
@@ -155,7 +156,7 @@ export const sizes = [
 ] as const;
 export type IconSize = (typeof sizes)[number];
 
-export const themes = ["light", "dark", "none"] as const;
+export const themes = ["light", "dark", "auto", "none"] as const;
 export type IconTheme = (typeof themes)[number];
 
 export type IconClickEvent = MouseEvent<Element> | KeyboardEvent<Element>;
@@ -166,7 +167,12 @@ export type IconClickEvent = MouseEvent<Element> | KeyboardEvent<Element>;
  */
 type PassThroughProps = Omit<
   HTMLAttributes<HTMLElement>,
-  "onClick" | "children" | "dangerouslySetInnerHTML" | "id" | "className"
+  | "onClick"
+  | "children"
+  | "dangerouslySetInnerHTML"
+  | "id"
+  | "className"
+  | "color"
 >;
 
 export interface IconProps extends PassThroughProps {
@@ -176,8 +182,13 @@ export interface IconProps extends PassThroughProps {
   id?: string;
   /** Icon size (default "medium") */
   size?: IconSize;
-  /** Light or dark theme, or "none" for raw SVG (default "light") */
+  /**
+   * "light", "dark", "auto" (follows the system light/dark setting),
+   * or "none" for raw SVG without CSS classes (default "light")
+   */
   theme?: IconTheme;
+  /** Icon color (any CSS color). Sets the --crud-icon-color variable, or the SVG fill when theme="none". */
+  color?: string;
   /** Tooltip on hover and keyboard focus (also used as the accessible label) */
   tooltip?: string;
   /**
@@ -214,6 +225,7 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
     disabled = false,
     onClick,
     className,
+    color,
     ...rest
   },
   ref,
@@ -227,6 +239,12 @@ const Icon = forwardRef<IconElement, IconProps>(function Icon(
   // others without a label are decorative.
   const ariaLabel =
     rest["aria-label"] || label || tooltip || (clickable ? name : undefined);
+  if (color) {
+    rest.style = {
+      ...(theme === "none" ? { fill: color } : { "--crud-icon-color": color }),
+      ...rest.style,
+    } as CSSProperties;
+  }
 
   if (theme === "none") {
     // Raw SVG (no CSS): made keyboard-accessible when clickable.

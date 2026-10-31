@@ -4,11 +4,40 @@
     (c) 2025 Olivier Giulieri
 */
 
+/*
+  CSS variables (set them on .crud-icon or on any parent element):
+
+  --crud-icon-color            icon color
+  --crud-icon-hover-color      icon color on hover/focus (defaults to --crud-icon-color, else theme)
+  --crud-icon-hover-bg         background color on hover/focus
+  --crud-icon-disabled-color   icon color when disabled
+  --crud-icon-focus-ring       keyboard focus outline color
+  --crud-icon-tooltip-color    tooltip text color
+  --crud-icon-tooltip-bg       tooltip background color
+  --crud-icon-radius           corner radius of the hover background (default 50%)
+*/
+
+// Theme defaults, used when the matching variable isn't set.
+@mixin light-theme {
+  --_color: var(--crud-icon-color, #424242);
+  --_hover-color: var(--crud-icon-hover-color, var(--crud-icon-color, black));
+  --_hover-bg: var(--crud-icon-hover-bg, #eeeeee);
+  --_disabled-color: var(--crud-icon-disabled-color, silver);
+  --_focus-ring: var(--crud-icon-focus-ring, #1a73e8);
+}
+@mixin dark-theme {
+  --_color: var(--crud-icon-color, #fafafa);
+  --_hover-color: var(--crud-icon-hover-color, var(--crud-icon-color, white));
+  --_hover-bg: var(--crud-icon-hover-bg, #616161);
+  --_disabled-color: var(--crud-icon-disabled-color, silver);
+  --_focus-ring: var(--crud-icon-focus-ring, #8ab4f8);
+}
+
 .crud-icon {
   position: relative;
   display: inline-block;
   padding: 10px;
-  border-radius: 50%;
+  border-radius: var(--crud-icon-radius, 50%);
   box-sizing: border-box;
   cursor: pointer;
   // reset native <button> styles (clickable icons are buttons)
@@ -20,6 +49,18 @@
   line-height: normal;
   text-align: left;
   appearance: none;
+  &.light {
+    @include light-theme;
+  }
+  &.dark {
+    @include dark-theme;
+  }
+  &.auto {
+    @include light-theme;
+    @media (prefers-color-scheme: dark) {
+      @include dark-theme;
+    }
+  }
   &.disabled {
     cursor: default;
   }
@@ -27,12 +68,16 @@
     outline: none;
   }
   &:focus-visible {
-    outline: 2px solid #1a73e8;
+    outline: 2px solid var(--_focus-ring);
     outline-offset: 2px;
   }
   > svg {
     position: relative;
     top: -1px;
+    fill: var(--_color);
+  }
+  &.disabled > svg {
+    fill: var(--_disabled-color);
   }
   > .crud-icon-tooltip {
     z-index: 300;
@@ -42,8 +87,9 @@
     padding: 4px 7px 3px;
     top: 34px;
     left: 0;
-    color: white;
-    background-color: #616161; // 4.5:1+ contrast with white text
+    color: var(--crud-icon-tooltip-color, white);
+    // default has 4.5:1+ contrast with white text
+    background-color: var(--crud-icon-tooltip-bg, #616161);
     border-radius: 3px;
     font-size: 12px;
     font-style: normal;
@@ -57,41 +103,11 @@
       transition: opacity 0.3s linear 0.3s, visibility 0s linear 0.3s;
     }
   }
-  &.dark {
-    &:focus-visible {
-      outline-color: #8ab4f8;
-    }
-    &.disabled {
-      > svg {
-        fill: silver;
-      }
-    }
+  &:hover:not(.disabled),
+  &:focus-visible:not(.disabled) {
+    background-color: var(--_hover-bg);
     > svg {
-      fill: #fafafa;
-    }
-    &:hover:not(.disabled),
-    &:focus-visible:not(.disabled) {
-      background-color: #616161; // #424242;
-      > svg {
-        fill: white;
-      }
-    }
-  }
-  &.light {
-    &.disabled {
-      > svg {
-        fill: silver;
-      }
-    }
-    > svg {
-      fill: #424242;
-    }
-    &:hover:not(.disabled),
-    &:focus-visible:not(.disabled) {
-      background-color: #eeeeee;
-      > svg {
-        fill: black;
-      }
+      fill: var(--_hover-color);
     }
   }
   @mixin square($heightAndWidth) {

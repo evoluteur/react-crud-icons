@@ -14,7 +14,7 @@ A set of icons for CRUD applications... hand-picked among thousands at [Material
 
 ### 2 Themes
 
-Themes: light, dark.
+Themes: light, dark. Use theme="auto" to follow the user's system light/dark setting.
 
 ![Screenshot](screenshots/hover.png)
 
@@ -102,7 +102,8 @@ const name: IconName = "edit"; // "edti" would be a compile error
 |-----------|--------------------------|
 | name      | Possible values: "account", "add", "add2", "alert", "apps", "arrow-left", "arrow-right", "bars", "browse", "calendar", "cards", "check", "chevron-down", "chevron-up", "clone", "close", "collapse", "comment", "comments", "compare", "copy", "dashboard", "delete", "documentation", "dots", "dots-v", "down", "download", "drag", "edit", "error", "expand", "export", "favorite", "filter", "help", "hide", "history", "home", "home-circle", "image", "import", "info", "json", "link", "list", "list-bulleted", "lock", "lock-open", "map-marker", "moon", "paperclip", "pie", "print", "remove", "save", "search", "settings", "show", "sort", "stats", "sun", "treemap", "undo", "up", "upload", "wand". |
 | size      | Possible values: "tiny", "small", "medium", "large", "big", "huge". |
-| theme     | Possible values: "light", "dark". Use theme="none" to display raw SVG without the CSS classes and hover effect.|
+| theme     | Possible values: "light", "dark", "auto" (follows the system light/dark setting). Use theme="none" to display raw SVG without the CSS classes and hover effect.|
+| color     | Icon color (any CSS color). Sets the `--crud-icon-color` CSS variable (or the SVG fill when theme="none"). |
 | tooltip   | Tooltip text shown on hover and keyboard focus (also used as the accessible label). |
 | label     | Accessible label for screen readers. Defaults to the tooltip, then to the icon name for clickable icons. |
 | disabled  | Disable click event (icon in grey). |
@@ -124,6 +125,34 @@ const ref = useRef(null);
 />;
 ```
 
+
+## Theming with CSS variables
+
+Colors can be customized with CSS variables, set on the icons or on any parent element (for example `:root`). Each variable falls back to the theme's default when not set.
+
+| Variable                     | Description                                   |
+|------------------------------|-----------------------------------------------|
+| `--crud-icon-color`          | Icon color.                                   |
+| `--crud-icon-hover-color`    | Icon color on hover and focus (defaults to `--crud-icon-color` when set). |
+| `--crud-icon-hover-bg`       | Background color on hover and focus.          |
+| `--crud-icon-disabled-color` | Icon color when disabled.                     |
+| `--crud-icon-focus-ring`     | Keyboard focus outline color.                 |
+| `--crud-icon-tooltip-color`  | Tooltip text color.                           |
+| `--crud-icon-tooltip-bg`     | Tooltip background color.                     |
+| `--crud-icon-radius`         | Corner radius of the hover background (default `50%`). |
+
+```css
+.toolbar {
+  --crud-icon-color: #1565c0;
+  --crud-icon-hover-bg: #e3f2fd;
+  --crud-icon-radius: 6px;
+}
+
+/* different colors in the dark theme only */
+.crud-icon.dark {
+  --crud-icon-hover-bg: #0d47a1;
+}
+```
 
 ## License
 

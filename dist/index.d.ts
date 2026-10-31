@@ -72,14 +72,14 @@ declare const svgPaths: {
 export type IconName = keyof typeof svgPaths;
 export declare const sizes: readonly ["tiny", "small", "medium", "large", "big", "huge"];
 export type IconSize = (typeof sizes)[number];
-export declare const themes: readonly ["light", "dark", "none"];
+export declare const themes: readonly ["light", "dark", "auto", "none"];
 export type IconTheme = (typeof themes)[number];
 export type IconClickEvent = MouseEvent<Element> | KeyboardEvent<Element>;
 /**
  * Standard HTML attributes (style, title, aria-*, data-*, event handlers...)
  * passed through to the rendered element.
  */
-type PassThroughProps = Omit<HTMLAttributes<HTMLElement>, "onClick" | "children" | "dangerouslySetInnerHTML" | "id" | "className">;
+type PassThroughProps = Omit<HTMLAttributes<HTMLElement>, "onClick" | "children" | "dangerouslySetInnerHTML" | "id" | "className" | "color">;
 export interface IconProps extends PassThroughProps {
     /** Name of the icon (e.g. "home") */
     name: IconName;
@@ -87,8 +87,13 @@ export interface IconProps extends PassThroughProps {
     id?: string;
     /** Icon size (default "medium") */
     size?: IconSize;
-    /** Light or dark theme, or "none" for raw SVG (default "light") */
+    /**
+     * "light", "dark", "auto" (follows the system light/dark setting),
+     * or "none" for raw SVG without CSS classes (default "light")
+     */
     theme?: IconTheme;
+    /** Icon color (any CSS color). Sets the --crud-icon-color variable, or the SVG fill when theme="none". */
+    color?: string;
     /** Tooltip on hover and keyboard focus (also used as the accessible label) */
     tooltip?: string;
     /**

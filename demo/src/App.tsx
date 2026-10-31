@@ -94,6 +94,7 @@ function App() {
                 <select onChange={onChangeTheme} value={theme}>
                   <option>light</option>
                   <option>dark</option>
+                  <option value="auto">auto (system)</option>
                   <option value="none">none (SVG only)</option>
                 </select>
               </div>
@@ -244,8 +245,17 @@ function App() {
                 <tr>
                   <td>theme</td>
                   <td>
-                    Possible values: "light", "dark". Use theme="none" to
-                    display raw SVG without the CSS classes and hover effect.{" "}
+                    Possible values: "light", "dark", "auto" (follows the
+                    system light/dark setting). Use theme="none" to display raw
+                    SVG without the CSS classes and hover effect.
+                  </td>
+                </tr>
+                <tr>
+                  <td>color</td>
+                  <td>
+                    Icon color (any CSS color). Colors can also be set with CSS
+                    variables such as --crud-icon-color and
+                    --crud-icon-hover-bg.
                   </td>
                 </tr>
                 <tr>

@@ -105,7 +105,7 @@ const svgPaths = {
 /** Name of an icon (e.g. "home"). */
 
 const sizes = exports.sizes = ["tiny", "small", "medium", "large", "big", "huge"];
-const themes = exports.themes = ["light", "dark", "none"];
+const themes = exports.themes = ["light", "dark", "auto", "none"];
 
 /**
  * Standard HTML attributes (style, title, aria-*, data-*, event handlers...)
@@ -127,6 +127,7 @@ const Icon = /*#__PURE__*/(0, _react.forwardRef)(function Icon({
   disabled = false,
   onClick,
   className,
+  color,
   ...rest
 }, ref) {
   const path = svgPaths[name];
@@ -137,6 +138,16 @@ const Icon = /*#__PURE__*/(0, _react.forwardRef)(function Icon({
   // An explicit aria-label wins; clickable icons always need a name,
   // others without a label are decorative.
   const ariaLabel = rest["aria-label"] || label || tooltip || (clickable ? name : undefined);
+  if (color) {
+    rest.style = {
+      ...(theme === "none" ? {
+        fill: color
+      } : {
+        "--crud-icon-color": color
+      }),
+      ...rest.style
+    };
+  }
   if (theme === "none") {
     // Raw SVG (no CSS): made keyboard-accessible when clickable.
     const {

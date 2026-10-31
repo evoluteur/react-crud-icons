@@ -66,6 +66,12 @@ a:hover {
   background-color: black;
   color: white;
 }
+@media (prefers-color-scheme: dark) {
+  .icons-notext.auto {
+    background-color: black;
+    color: white;
+  }
+}
 .icons-notext {
   border-radius: 10px;
   padding: 10px 0 20px;

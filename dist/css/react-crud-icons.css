@@ -3,11 +3,23 @@
     https://github.com/evoluteur/react-crud-icons
     (c) 2025 Olivier Giulieri
 */
+/*
+  CSS variables (set them on .crud-icon or on any parent element):
+
+  --crud-icon-color            icon color
+  --crud-icon-hover-color      icon color on hover/focus (defaults to --crud-icon-color, else theme)
+  --crud-icon-hover-bg         background color on hover/focus
+  --crud-icon-disabled-color   icon color when disabled
+  --crud-icon-focus-ring       keyboard focus outline color
+  --crud-icon-tooltip-color    tooltip text color
+  --crud-icon-tooltip-bg       tooltip background color
+  --crud-icon-radius           corner radius of the hover background (default 50%)
+*/
 .crud-icon {
   position: relative;
   display: inline-block;
   padding: 10px;
-  border-radius: 50%;
+  border-radius: var(--crud-icon-radius, 50%);
   box-sizing: border-box;
   cursor: pointer;
   margin: 0;
@@ -19,6 +31,36 @@
   text-align: left;
   appearance: none;
 }
+.crud-icon.light {
+  --_color: var(--crud-icon-color, #424242);
+  --_hover-color: var(--crud-icon-hover-color, var(--crud-icon-color, black));
+  --_hover-bg: var(--crud-icon-hover-bg, #eeeeee);
+  --_disabled-color: var(--crud-icon-disabled-color, silver);
+  --_focus-ring: var(--crud-icon-focus-ring, #1a73e8);
+}
+.crud-icon.dark {
+  --_color: var(--crud-icon-color, #fafafa);
+  --_hover-color: var(--crud-icon-hover-color, var(--crud-icon-color, white));
+  --_hover-bg: var(--crud-icon-hover-bg, #616161);
+  --_disabled-color: var(--crud-icon-disabled-color, silver);
+  --_focus-ring: var(--crud-icon-focus-ring, #8ab4f8);
+}
+.crud-icon.auto {
+  --_color: var(--crud-icon-color, #424242);
+  --_hover-color: var(--crud-icon-hover-color, var(--crud-icon-color, black));
+  --_hover-bg: var(--crud-icon-hover-bg, #eeeeee);
+  --_disabled-color: var(--crud-icon-disabled-color, silver);
+  --_focus-ring: var(--crud-icon-focus-ring, #1a73e8);
+}
+@media (prefers-color-scheme: dark) {
+  .crud-icon.auto {
+    --_color: var(--crud-icon-color, #fafafa);
+    --_hover-color: var(--crud-icon-hover-color, var(--crud-icon-color, white));
+    --_hover-bg: var(--crud-icon-hover-bg, #616161);
+    --_disabled-color: var(--crud-icon-disabled-color, silver);
+    --_focus-ring: var(--crud-icon-focus-ring, #8ab4f8);
+  }
+}
 .crud-icon.disabled {
   cursor: default;
 }
@@ -26,12 +68,16 @@
   outline: none;
 }
 .crud-icon:focus-visible {
-  outline: 2px solid #1a73e8;
+  outline: 2px solid var(--_focus-ring);
   outline-offset: 2px;
 }
 .crud-icon > svg {
   position: relative;
   top: -1px;
+  fill: var(--_color);
+}
+.crud-icon.disabled > svg {
+  fill: var(--_disabled-color);
 }
 .crud-icon > .crud-icon-tooltip {
   z-index: 300;
@@ -41,8 +87,8 @@
   padding: 4px 7px 3px;
   top: 34px;
   left: 0;
-  color: white;
-  background-color: #616161;
+  color: var(--crud-icon-tooltip-color, white);
+  background-color: var(--crud-icon-tooltip-bg, #616161);
   border-radius: 3px;
   font-size: 12px;
   font-style: normal;
@@ -55,32 +101,11 @@
   visibility: visible;
   transition: opacity 0.3s linear 0.3s, visibility 0s linear 0.3s;
 }
-.crud-icon.dark:focus-visible {
-  outline-color: #8ab4f8;
+.crud-icon:hover:not(.disabled), .crud-icon:focus-visible:not(.disabled) {
+  background-color: var(--_hover-bg);
 }
-.crud-icon.dark.disabled > svg {
-  fill: silver;
-}
-.crud-icon.dark > svg {
-  fill: #fafafa;
-}
-.crud-icon.dark:hover:not(.disabled), .crud-icon.dark:focus-visible:not(.disabled) {
-  background-color: #616161;
-}
-.crud-icon.dark:hover:not(.disabled) > svg, .crud-icon.dark:focus-visible:not(.disabled) > svg {
-  fill: white;
-}
-.crud-icon.light.disabled > svg {
-  fill: silver;
-}
-.crud-icon.light > svg {
-  fill: #424242;
-}
-.crud-icon.light:hover:not(.disabled), .crud-icon.light:focus-visible:not(.disabled) {
-  background-color: #eeeeee;
-}
-.crud-icon.light:hover:not(.disabled) > svg, .crud-icon.light:focus-visible:not(.disabled) > svg {
-  fill: black;
+.crud-icon:hover:not(.disabled) > svg, .crud-icon:focus-visible:not(.disabled) > svg {
+  fill: var(--_hover-color);
 }
 .crud-icon.tiny {
   height: 28px;
