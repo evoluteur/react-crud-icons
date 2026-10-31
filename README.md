@@ -109,6 +109,21 @@ const name: IconName = "edit"; // "edti" would be a compile error
 | onClick   | Callback function triggered when icon is clicked. If empty, there will be no hover effect on the icon. |
 | className | Additional CSS class name. |
 
+Any other standard HTML attribute (`style`, `title`, `tabIndex`, `aria-*`, `data-*`, `onMouseEnter`, `onFocus`, etc.) is passed through to the rendered element. A `ref` points to that element: a `<button>` for clickable icons, an `<i>` for static icons, or the `<svg>` when theme="none".
+
+```jsx
+const ref = useRef(null);
+
+<Icon
+  ref={ref}
+  name="delete"
+  tooltip="Delete"
+  onClick={onDelete}
+  data-testid="delete-btn"
+  style={{ marginLeft: 8 }}
+/>;
+```
+
 
 ## License
 

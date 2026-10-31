@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent, ReactElement } from "react";
+import type { HTMLAttributes, KeyboardEvent, MouseEvent } from "react";
 declare const svgPaths: {
     "arrow-left": string;
     "arrow-right": string;
@@ -75,7 +75,12 @@ export type IconSize = (typeof sizes)[number];
 export declare const themes: readonly ["light", "dark", "none"];
 export type IconTheme = (typeof themes)[number];
 export type IconClickEvent = MouseEvent<Element> | KeyboardEvent<Element>;
-export interface IconProps {
+/**
+ * Standard HTML attributes (style, title, aria-*, data-*, event handlers...)
+ * passed through to the rendered element.
+ */
+type PassThroughProps = Omit<HTMLAttributes<HTMLElement>, "onClick" | "children" | "dangerouslySetInnerHTML" | "id" | "className">;
+export interface IconProps extends PassThroughProps {
     /** Name of the icon (e.g. "home") */
     name: IconName;
     /** Optional id (also used for data-id) */
@@ -99,7 +104,9 @@ export interface IconProps {
     /** Extra CSS class */
     className?: string;
 }
+/** Element the ref points to: <button> (clickable), <i> (static) or <svg> (theme "none"). */
+export type IconElement = HTMLElement | SVGSVGElement;
 /** Sorted list of all icon names. */
 export declare const keys: IconName[];
-export default function Icon({ id, name, size, theme, tooltip, label, disabled, onClick, className, }: IconProps): ReactElement;
-export {};
+declare const Icon: import("react").ForwardRefExoticComponent<IconProps & import("react").RefAttributes<IconElement>>;
+export default Icon;

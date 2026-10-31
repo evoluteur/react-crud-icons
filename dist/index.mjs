@@ -1,4 +1,3 @@
-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 /*
   ___             _
  | _ \___ __ _ __| |_
@@ -19,6 +18,8 @@ import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-run
 
 */
 
+import { forwardRef } from "react";
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 // The SVG icons are hand-picked among thousands from https://materialdesignicons.com/
 // The code is partially based on https://medium.com/recraftrelic/building-a-react-component-as-a-npm-module-18308d4ccde9
 
@@ -99,10 +100,18 @@ const svgPaths = {
 
 export const sizes = ["tiny", "small", "medium", "large", "big", "huge"];
 export const themes = ["light", "dark", "none"];
+
+/**
+ * Standard HTML attributes (style, title, aria-*, data-*, event handlers...)
+ * passed through to the rendered element.
+ */
+
+/** Element the ref points to: <button> (clickable), <i> (static) or <svg> (theme "none"). */
+
 /** Sorted list of all icon names. */
 export const keys = Object.keys(svgPaths).sort();
 const cx = (...classes) => classes.filter(Boolean).join(" ");
-export default function Icon({
+const Icon = /*#__PURE__*/forwardRef(function Icon({
   id,
   name,
   size = "medium",
@@ -111,42 +120,54 @@ export default function Icon({
   label,
   disabled = false,
   onClick,
-  className
-}) {
+  className,
+  ...rest
+}, ref) {
   const path = svgPaths[name];
   if (!path) {
     console.error('Invalid icon name "' + name + '".');
   }
   const clickable = !!onClick;
-  // Clickable icons always need a name; others without a label are decorative.
-  const ariaLabel = label || tooltip || (clickable ? name : undefined);
+  // An explicit aria-label wins; clickable icons always need a name,
+  // others without a label are decorative.
+  const ariaLabel = rest["aria-label"] || label || tooltip || (clickable ? name : undefined);
   if (theme === "none") {
     // Raw SVG (no CSS): made keyboard-accessible when clickable.
+    const {
+      onKeyDown,
+      ...svgRest
+    } = rest;
     const activate = evt => {
       if (onClick && !disabled) onClick(evt);
     };
     return /*#__PURE__*/_jsxs("svg", {
+      ...svgRest,
+      ref: ref,
       className: className,
       id: id,
       viewBox: "0 0 24 24",
       focusable: clickable ? undefined : "false",
       ...(clickable ? {
         role: "button",
-        tabIndex: 0,
+        tabIndex: rest.tabIndex ?? 0,
         "aria-label": ariaLabel,
         "aria-disabled": disabled || undefined,
         onClick: activate,
         onKeyDown: evt => {
-          if (evt.key === "Enter" || evt.key === " ") {
+          onKeyDown?.(evt);
+          if (!evt.defaultPrevented && (evt.key === "Enter" || evt.key === " ")) {
             evt.preventDefault();
             activate(evt);
           }
         }
-      } : ariaLabel ? {
-        role: "img",
-        "aria-label": ariaLabel
       } : {
-        "aria-hidden": true
+        onKeyDown: onKeyDown,
+        ...(ariaLabel ? {
+          role: rest.role ?? "img",
+          "aria-label": ariaLabel
+        } : {
+          "aria-hidden": rest["aria-hidden"] ?? true
+        })
       }),
       children: [ariaLabel && !clickable ? /*#__PURE__*/_jsx("title", {
         children: ariaLabel
@@ -177,9 +198,11 @@ export default function Icon({
     // A native button handles focus, Enter and Space.
     // Disabled icons use aria-disabled so they stay focusable and keep their tooltip.
     return /*#__PURE__*/_jsx("button", {
+      "data-id": id || name,
+      ...rest,
+      ref: ref,
       type: "button",
       id: id,
-      "data-id": id || name,
       className: css,
       "aria-label": ariaLabel,
       "aria-disabled": disabled || undefined,
@@ -190,15 +213,18 @@ export default function Icon({
     });
   }
   return /*#__PURE__*/_jsx("i", {
-    id: id,
     "data-id": id || name,
+    ...rest,
+    ref: ref,
+    id: id,
     className: css,
     ...(ariaLabel ? {
-      role: "img",
+      role: rest.role ?? "img",
       "aria-label": ariaLabel
     } : {
-      "aria-hidden": true
+      "aria-hidden": rest["aria-hidden"] ?? true
     }),
     children: content
   });
-}
+});
+export default Icon;

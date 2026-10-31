@@ -277,6 +277,13 @@ function App() {
                   <td>className</td>
                   <td>Additional CSS class name.</td>
                 </tr>
+                <tr>
+                  <td>...</td>
+                  <td>
+                    Other HTML attributes (style, title, aria-*, data-*, event
+                    handlers...) and ref are passed to the rendered element.
+                  </td>
+                </tr>
               </tbody>
             </table>
           </section>

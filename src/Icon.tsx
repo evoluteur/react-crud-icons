@@ -18,7 +18,14 @@
 
 */
 
-import type { KeyboardEvent, MouseEvent, ReactElement } from "react";
+import { forwardRef } from "react";
+import type {
+  HTMLAttributes,
+  KeyboardEvent,
+  MouseEvent,
+  Ref,
+  SVGAttributes,
+} from "react";
 
 // The SVG icons are hand-picked among thousands from https://materialdesignicons.com/
 // The code is partially based on https://medium.com/recraftrelic/building-a-react-component-as-a-npm-module-18308d4ccde9
@@ -153,7 +160,16 @@ export type IconTheme = (typeof themes)[number];
 
 export type IconClickEvent = MouseEvent<Element> | KeyboardEvent<Element>;
 
-export interface IconProps {
+/**
+ * Standard HTML attributes (style, title, aria-*, data-*, event handlers...)
+ * passed through to the rendered element.
+ */
+type PassThroughProps = Omit<
+  HTMLAttributes<HTMLElement>,
+  "onClick" | "children" | "dangerouslySetInnerHTML" | "id" | "className"
+>;
+
+export interface IconProps extends PassThroughProps {
   /** Name of the icon (e.g. "home") */
   name: IconName;
   /** Optional id (also used for data-id) */
@@ -178,38 +194,50 @@ export interface IconProps {
   className?: string;
 }
 
+/** Element the ref points to: <button> (clickable), <i> (static) or <svg> (theme "none"). */
+export type IconElement = HTMLElement | SVGSVGElement;
+
 /** Sorted list of all icon names. */
 export const keys: IconName[] = (Object.keys(svgPaths) as IconName[]).sort();
 
 const cx = (...classes: (string | false | null | undefined)[]) =>
   classes.filter(Boolean).join(" ");
 
-export default function Icon({
-  id,
-  name,
-  size = "medium",
-  theme = "light",
-  tooltip,
-  label,
-  disabled = false,
-  onClick,
-  className,
-}: IconProps): ReactElement {
+const Icon = forwardRef<IconElement, IconProps>(function Icon(
+  {
+    id,
+    name,
+    size = "medium",
+    theme = "light",
+    tooltip,
+    label,
+    disabled = false,
+    onClick,
+    className,
+    ...rest
+  },
+  ref,
+) {
   const path: string | undefined = svgPaths[name];
   if (!path) {
     console.error('Invalid icon name "' + name + '".');
   }
   const clickable = !!onClick;
-  // Clickable icons always need a name; others without a label are decorative.
-  const ariaLabel = label || tooltip || (clickable ? name : undefined);
+  // An explicit aria-label wins; clickable icons always need a name,
+  // others without a label are decorative.
+  const ariaLabel =
+    rest["aria-label"] || label || tooltip || (clickable ? name : undefined);
 
   if (theme === "none") {
     // Raw SVG (no CSS): made keyboard-accessible when clickable.
+    const { onKeyDown, ...svgRest } = rest;
     const activate = (evt: IconClickEvent) => {
       if (onClick && !disabled) onClick(evt);
     };
     return (
       <svg
+        {...(svgRest as SVGAttributes<SVGSVGElement>)}
+        ref={ref as Ref<SVGSVGElement>}
         className={className}
         id={id}
         viewBox="0 0 24 24"
@@ -217,20 +245,27 @@ export default function Icon({
         {...(clickable
           ? {
               role: "button",
-              tabIndex: 0,
+              tabIndex: rest.tabIndex ?? 0,
               "aria-label": ariaLabel,
               "aria-disabled": disabled || undefined,
               onClick: activate,
               onKeyDown: (evt: KeyboardEvent<SVGSVGElement>) => {
-                if (evt.key === "Enter" || evt.key === " ") {
+                onKeyDown?.(evt as unknown as KeyboardEvent<HTMLElement>);
+                if (
+                  !evt.defaultPrevented &&
+                  (evt.key === "Enter" || evt.key === " ")
+                ) {
                   evt.preventDefault();
                   activate(evt);
                 }
               },
             }
-          : ariaLabel
-            ? { role: "img", "aria-label": ariaLabel }
-            : { "aria-hidden": true })}
+          : {
+              onKeyDown: onKeyDown as SVGAttributes<SVGSVGElement>["onKeyDown"],
+              ...(ariaLabel
+                ? { role: rest.role ?? "img", "aria-label": ariaLabel }
+                : { "aria-hidden": rest["aria-hidden"] ?? true }),
+            })}
       >
         {ariaLabel && !clickable ? <title>{ariaLabel}</title> : null}
         <path d={path}></path>
@@ -258,9 +293,11 @@ export default function Icon({
     // Disabled icons use aria-disabled so they stay focusable and keep their tooltip.
     return (
       <button
+        data-id={id || name}
+        {...rest}
+        ref={ref as Ref<HTMLButtonElement>}
         type="button"
         id={id}
-        data-id={id || name}
         className={css}
         aria-label={ariaLabel}
         aria-disabled={disabled || undefined}
@@ -275,14 +312,18 @@ export default function Icon({
 
   return (
     <i
-      id={id}
       data-id={id || name}
+      {...rest}
+      ref={ref as Ref<HTMLElement>}
+      id={id}
       className={css}
       {...(ariaLabel
-        ? { role: "img", "aria-label": ariaLabel }
-        : { "aria-hidden": true })}
+        ? { role: rest.role ?? "img", "aria-label": ariaLabel }
+        : { "aria-hidden": rest["aria-hidden"] ?? true })}
     >
       {content}
     </i>
   );
-}
+});
+
+export default Icon;

@@ -3,8 +3,8 @@
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-exports.default = Icon;
-exports.themes = exports.sizes = exports.keys = void 0;
+exports.themes = exports.sizes = exports.keys = exports.default = void 0;
+var _react = require("react");
 var _jsxDevRuntime = require("react/jsx-dev-runtime");
 /*
   ___             _
@@ -106,10 +106,18 @@ const svgPaths = {
 
 const sizes = exports.sizes = ["tiny", "small", "medium", "large", "big", "huge"];
 const themes = exports.themes = ["light", "dark", "none"];
+
+/**
+ * Standard HTML attributes (style, title, aria-*, data-*, event handlers...)
+ * passed through to the rendered element.
+ */
+
+/** Element the ref points to: <button> (clickable), <i> (static) or <svg> (theme "none"). */
+
 /** Sorted list of all icon names. */
 const keys = exports.keys = Object.keys(svgPaths).sort();
 const cx = (...classes) => classes.filter(Boolean).join(" ");
-function Icon({
+const Icon = /*#__PURE__*/(0, _react.forwardRef)(function Icon({
   id,
   name,
   size = "medium",
@@ -118,42 +126,54 @@ function Icon({
   label,
   disabled = false,
   onClick,
-  className
-}) {
+  className,
+  ...rest
+}, ref) {
   const path = svgPaths[name];
   if (!path) {
     console.error('Invalid icon name "' + name + '".');
   }
   const clickable = !!onClick;
-  // Clickable icons always need a name; others without a label are decorative.
-  const ariaLabel = label || tooltip || (clickable ? name : undefined);
+  // An explicit aria-label wins; clickable icons always need a name,
+  // others without a label are decorative.
+  const ariaLabel = rest["aria-label"] || label || tooltip || (clickable ? name : undefined);
   if (theme === "none") {
     // Raw SVG (no CSS): made keyboard-accessible when clickable.
+    const {
+      onKeyDown,
+      ...svgRest
+    } = rest;
     const activate = evt => {
       if (onClick && !disabled) onClick(evt);
     };
     return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("svg", {
+      ...svgRest,
+      ref: ref,
       className: className,
       id: id,
       viewBox: "0 0 24 24",
       focusable: clickable ? undefined : "false",
       ...(clickable ? {
         role: "button",
-        tabIndex: 0,
+        tabIndex: rest.tabIndex ?? 0,
         "aria-label": ariaLabel,
         "aria-disabled": disabled || undefined,
         onClick: activate,
         onKeyDown: evt => {
-          if (evt.key === "Enter" || evt.key === " ") {
+          onKeyDown?.(evt);
+          if (!evt.defaultPrevented && (evt.key === "Enter" || evt.key === " ")) {
             evt.preventDefault();
             activate(evt);
           }
         }
-      } : ariaLabel ? {
-        role: "img",
-        "aria-label": ariaLabel
       } : {
-        "aria-hidden": true
+        onKeyDown: onKeyDown,
+        ...(ariaLabel ? {
+          role: rest.role ?? "img",
+          "aria-label": ariaLabel
+        } : {
+          "aria-hidden": rest["aria-hidden"] ?? true
+        })
       }),
       children: [ariaLabel && !clickable ? /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("title", {
         children: ariaLabel
@@ -184,9 +204,11 @@ function Icon({
     // A native button handles focus, Enter and Space.
     // Disabled icons use aria-disabled so they stay focusable and keep their tooltip.
     return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("button", {
+      "data-id": id || name,
+      ...rest,
+      ref: ref,
       type: "button",
       id: id,
-      "data-id": id || name,
       className: css,
       "aria-label": ariaLabel,
       "aria-disabled": disabled || undefined,
@@ -197,15 +219,18 @@ function Icon({
     }, void 0, false);
   }
   return /*#__PURE__*/(0, _jsxDevRuntime.jsxDEV)("i", {
-    id: id,
     "data-id": id || name,
+    ...rest,
+    ref: ref,
+    id: id,
     className: css,
     ...(ariaLabel ? {
-      role: "img",
+      role: rest.role ?? "img",
       "aria-label": ariaLabel
     } : {
-      "aria-hidden": true
+      "aria-hidden": rest["aria-hidden"] ?? true
     }),
     children: content
   }, void 0, false);
-}
+});
+var _default = exports.default = Icon;
