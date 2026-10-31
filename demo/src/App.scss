@@ -98,6 +98,10 @@ a:hover {
     font-weight: 500;
   }
 }
+code.pre {
+  white-space: pre;
+  overflow-x: auto;
+}
 code {
   display: block;
   margin: 10px 0;

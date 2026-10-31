@@ -48,7 +48,7 @@
   padding: 10px;
   border-radius: var(--crud-icon-radius, 50%);
   box-sizing: border-box;
-  cursor: pointer;
+  cursor: default;
   // reset native <button> styles (clickable icons are buttons)
   margin: 0;
   border: 0;
@@ -69,6 +69,10 @@
     @media (prefers-color-scheme: dark) {
       @include dark-theme;
     }
+  }
+  // clickable icons are buttons: pointer cursor and hover effect
+  &:where(button) {
+    cursor: pointer;
   }
   &.disabled {
     cursor: default;
@@ -112,8 +116,8 @@
       transition: opacity 0.3s linear 0.3s, visibility 0s linear 0.3s;
     }
   }
-  &:hover:not(.disabled),
-  &:focus-visible:not(.disabled) {
+  &:where(button):hover:not(.disabled),
+  &:where(button):focus-visible:not(.disabled) {
     background-color: var(--_hover-bg);
     > svg {
       fill: var(--_hover-color);

@@ -11,6 +11,22 @@ import "./App.scss";
 
 const noOp = () => {};
 
+const cssVariables: [string, string][] = [
+  ["--crud-icon-color", "Icon color."],
+  ["--crud-icon-hover-color", "Icon color on hover and focus (defaults to --crud-icon-color when set)."],
+  ["--crud-icon-hover-bg", "Background color on hover and focus."],
+  ["--crud-icon-disabled-color", "Icon color when disabled."],
+  ["--crud-icon-focus-ring", "Keyboard focus outline color."],
+  ["--crud-icon-tooltip-color", "Tooltip text color."],
+  ["--crud-icon-tooltip-bg", "Tooltip background color."],
+  ["--crud-icon-radius", "Corner radius of the hover background (default 50%)."],
+  ["--crud-icon-active-color", "Icon color when active."],
+  ["--crud-icon-active-bg", "Background color when active."],
+  ["--crud-icon-badge-color", "Badge text color."],
+  ["--crud-icon-badge-bg", "Badge background color."],
+  ["--crud-icon-loading-color", "Spinner ring color (defaults to the icon color)."],
+];
+
 function App() {
   const [search, setSearch] = useState<string | null>(null);
   const [size, setSize] = useState<IconSize>("medium");
@@ -77,7 +93,7 @@ function App() {
               applications (hand-picked among thousands of icons at{" "}
               <a
                 target="_blank"
-                href="https://materialdesignicons.com"
+                href="https://pictogrammers.com/library/mdi/"
                 rel="noopener noreferrer"
               >
                 Material Design Icons
@@ -223,6 +239,11 @@ function App() {
               take focus on tab and respond to Enter and Space. Disabled icons
               stay focusable so their tooltip remains readable.
             </p>
+            <p>
+              Screen readers announce the label (or the tooltip). Icons with
+              neither a label, a tooltip, nor an onClick are treated as
+              decorative and hidden from screen readers.
+            </p>
           </section>
 
           <section>
@@ -293,7 +314,10 @@ function App() {
                 </tr>
                 <tr>
                   <td>disabled</td>
-                  <td>Disable click event (change icon color to grey).</td>
+                  <td>
+                    Disable click event (icon in grey). The icon stays focusable
+                    so its tooltip remains readable.
+                  </td>
                 </tr>
                 <tr>
                   <td>active</td>
@@ -319,8 +343,10 @@ function App() {
                 <tr>
                   <td>onClick</td>
                   <td>
-                    Callback function triggered when icon is clicked. If empty,
-                    there will be no hover effect on the icon.
+                    Callback function triggered when the icon is clicked (or
+                    activated with Enter or Space). Clickable icons render as
+                    buttons with a hover effect; icons without onClick have no
+                    hover effect.
                   </td>
                 </tr>
                 <tr>
@@ -336,6 +362,159 @@ function App() {
                 </tr>
               </tbody>
             </table>
+          </section>
+
+          <section>
+            <h3>TypeScript</h3>
+            <p>
+              The package is written in TypeScript and ships its own type
+              definitions, so icon names are type-checked and autocompleted.
+            </p>
+            <code className="pre">{`import Icon, { keys, sizes, createIconSet } from "react-crud-icons";
+import type { IconName, IconProps, IconSize, IconTheme, IconSet } from "react-crud-icons";
+
+const name: IconName = "edit"; // "edti" would be a compile error`}</code>
+          </section>
+
+          <section>
+            <h3>Icon groups (toolbars)</h3>
+            <p>
+              Wrap icons in an IconGroup to make an accessible toolbar with
+              consistent spacing. Tab moves into and out of the group in one
+              step, the arrow keys move between icons, and Home/End jump to the
+              first and last icon.
+            </p>
+            <code className="pre">{`import Icon, { IconGroup } from "react-crud-icons";
+
+<IconGroup label="Record actions" size="small" theme="dark">
+  <Icon name="edit" tooltip="Edit" onClick={onEdit} />
+  <Icon name="save" tooltip="Save" onClick={onSave} loading={saving} />
+  <Icon name="delete" tooltip="Delete" onClick={onDelete} disabled={!canDelete} />
+</IconGroup>`}</code>
+            <table>
+              <tbody>
+                <tr>
+                  <td>label</td>
+                  <td>Accessible name of the toolbar (e.g. "Record actions").</td>
+                </tr>
+                <tr>
+                  <td>orientation</td>
+                  <td>
+                    "horizontal" (default) or "vertical": layout and arrow-key
+                    direction.
+                  </td>
+                </tr>
+                <tr>
+                  <td>gap</td>
+                  <td>
+                    Space between icons: a number (pixels) or any CSS length
+                    (default 4px). Also settable with the --crud-icon-group-gap
+                    CSS variable.
+                  </td>
+                </tr>
+                <tr>
+                  <td>size, theme, tooltipPlacement</td>
+                  <td>
+                    Defaults for the icons in the group (each icon can still
+                    override them). Vertical groups place tooltips on the right
+                    by default.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              Other HTML attributes and ref are passed to the toolbar div. Only
+              clickable icons take part in keyboard navigation; other controls
+              in the toolbar (such as an input) keep their normal behavior.
+            </p>
+          </section>
+
+          <section>
+            <h3>Custom icons</h3>
+            <p>
+              Use any SVG path with the path prop. The built-in icons come from{" "}
+              <a href="https://pictogrammers.com/library/mdi/">Material Design Icons</a>, so the{" "}
+              <a href="https://www.npmjs.com/package/@mdi/js">@mdi/js</a>{" "}
+              package (7,000+ icons as path strings) matches their style:
+            </p>
+            <code className="pre">{`import Icon from "react-crud-icons";
+import { mdiRocket } from "@mdi/js";
+
+<Icon path={mdiRocket} label="Launch" onClick={launch} />;`}</code>
+            <p>
+              To use your own icons by name everywhere in an app, create an icon
+              set. Names are type-checked and autocompleted in TypeScript:
+            </p>
+            <code className="pre">{`// icons.js
+import { createIconSet, defaultIcons } from "react-crud-icons";
+import { mdiRocket, mdiTruck } from "@mdi/js";
+
+export const Icon = createIconSet({
+  ...defaultIcons, // keep the built-in icons (optional)
+  rocket: mdiRocket,
+  truck: mdiTruck,
+});
+
+// anywhere
+<Icon name="rocket" tooltip="Launch" onClick={launch} />;`}</code>
+            <p>Icon.names lists the names in a set.</p>
+          </section>
+
+          <section>
+            <h3>Smaller bundles</h3>
+            <p>
+              The default Icon includes all the built-in icons (about 20 KB
+              minified). Each built-in icon is also exported on its own, named
+              "icon" + the icon name in PascalCase (edit → iconEdit, arrow-left
+              → iconArrowLeft). An icon set built from just the icons you use
+              lets bundlers drop all the others:
+            </p>
+            <code className="pre">{`// icons.js
+import { createIconSet, iconEdit, iconSave, iconDelete } from "react-crud-icons";
+
+export const Icon = createIconSet({
+  edit: iconEdit,
+  save: iconSave,
+  delete: iconDelete,
+});
+
+// anywhere
+<Icon name="save" tooltip="Save" onClick={save} />;`}</code>
+            <p>
+              With three icons, the library adds about 3-4 KB minified to an app
+              instead of 20 KB. Tree-shaking needs the ES module build (used
+              automatically by modern bundlers); require() always loads
+              everything.
+            </p>
+          </section>
+
+          <section>
+            <h3>Theming with CSS variables</h3>
+            <p>
+              Colors can be customized with CSS variables, set on the icons or
+              on any parent element (for example :root). Each variable falls
+              back to the theme's default when not set.
+            </p>
+            <table>
+              <tbody>
+                {cssVariables.map(([name, description]) => (
+                  <tr key={name}>
+                    <td>{name}</td>
+                    <td>{description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <code className="pre">{`.toolbar {
+  --crud-icon-color: #1565c0;
+  --crud-icon-hover-bg: #e3f2fd;
+  --crud-icon-radius: 6px;
+}
+
+/* different colors in the dark theme only */
+.crud-icon.dark {
+  --crud-icon-hover-bg: #0d47a1;
+}`}</code>
           </section>
 
           <section>
@@ -357,7 +536,7 @@ function App() {
               </a>
               .
             </p>
-            Note: React-CRUD-Icons was originaly made for{" "}
+            Note: React-CRUD-Icons was originally made for{" "}
             <a href="https://github.com/evoluteur/evolutility-ui-react">
               Evolutility-UI-React
             </a>

@@ -6,7 +6,7 @@ Check out [React-CRUD-Icons live demo](https://evoluteur.github.io/react-crud-ic
 
 ### 78 SVG Icons
 
-A set of icons for CRUD applications... hand-picked among thousands at [Material Design Icons](https://materialdesignicons.com/).
+A set of icons for CRUD applications... hand-picked among thousands at [Material Design Icons](https://pictogrammers.com/library/mdi/).
 
 ![Screenshot](screenshots/react-crud-icons.png)
 
@@ -18,7 +18,7 @@ Themes: light, dark. Use theme="auto" to follow the user's system light/dark set
 
 ![Screenshot](screenshots/hover.png)
 
-To disable the icon hover effect, set theme = "none". It will only render the SVG without CSS classes.
+Only clickable icons (with onClick) have a hover effect. Set theme = "none" to render only the SVG, without CSS classes.
 
 ### 6 Sizes
 
@@ -117,11 +117,11 @@ const name: IconName = "edit"; // "edti" would be a compile error
 | tooltip   | Tooltip text shown on hover and keyboard focus (also used as the accessible label). |
 | tooltipPlacement | Tooltip position: "bottom" (default), "top", "left", or "right". |
 | label     | Accessible label for screen readers. Defaults to the tooltip, then to the icon name for clickable icons. |
-| disabled  | Disable click event (icon in grey). |
+| disabled  | Disable click event (icon in grey). The icon stays focusable so its tooltip remains readable. |
 | active    | Toggled-on state (e.g. favorite, lock): the icon is highlighted. Clickable icons also report it to screen readers (aria-pressed). |
 | badge     | Small count bubble on the corner (number or short text, e.g. 3 or "new"). Numbers above 99 show as "99+". The badge is included in the accessible label. |
 | loading   | Busy state: dims the icon, shows a spinner ring, and ignores clicks (e.g. while saving). |
-| onClick   | Callback function triggered when icon is clicked. If empty, there will be no hover effect on the icon. |
+| onClick   | Callback function triggered when the icon is clicked (or activated with Enter or Space). Clickable icons render as buttons with a hover effect; icons without onClick have no hover effect. |
 | className | Additional CSS class name. |
 
 Any other standard HTML attribute (`style`, `title`, `tabIndex`, `aria-*`, `data-*`, `onMouseEnter`, `onFocus`, etc.) is passed through to the rendered element. A `ref` points to that element: a `<button>` for clickable icons, an `<i>` for static icons, or the `<svg>` when theme="none".
@@ -254,5 +254,5 @@ React-CRUD-Icons is Open Source with [MIT license](http://github.com/evoluteur/r
 
 To suggest a feature or report a bug: [https://github.com/evoluteur/react-crud-icons/issues](https://github.com/evoluteur/react-crud-icons/issues)
 
-Notes: React-CRUD-Icons was originaly made for [Evolutility-UI-React](https://github.com/evoluteur/evolutility-ui-react).
+Notes: React-CRUD-Icons was originally made for [Evolutility-UI-React](https://github.com/evoluteur/evolutility-ui-react).
 

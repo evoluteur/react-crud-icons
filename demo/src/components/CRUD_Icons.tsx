@@ -14,7 +14,7 @@ const CRUD_Icons = (
       thousands of icons at{" "}
       <a
         target="_blank"
-        href="https://materialdesignicons.com"
+        href="https://pictogrammers.com/library/mdi/"
         rel="noopener noreferrer"
       >
         Material Design Icons
