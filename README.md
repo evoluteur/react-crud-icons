@@ -1,4 +1,4 @@
-# React-CRUD-Icons &middot; [![GitHub license](https://img.shields.io/github/license/evoluteur/react-crud-icons)](https://github.com/evoluteur/react-crud-icons/blob/main/LICENSE) [![npm version](https://img.shields.io/npm/v/react-crud-icons)](https://www.npmjs.com/package/react-crud-icons)
+# React-CRUD-Icons &middot; [![GitHub license](https://img.shields.io/github/license/evoluteur/react-crud-icons)](https://github.com/evoluteur/react-crud-icons/blob/main/LICENSE) [![npm version](https://img.shields.io/npm/v/react-crud-icons)](https://www.npmjs.com/package/react-crud-icons) [![Sponsor](https://img.shields.io/github/sponsors/evoluteur?label=Sponsor&logo=GitHub)](https://github.com/sponsors/evoluteur)
 
 **React-CRUD-Icons** is a set of SVG icons for CRUD (Create, Read, Update, Delete) apps, implemented as a React component with light & dark themes and tooltip.
 
@@ -28,7 +28,6 @@ Sizes: tiny, small, medium, large, big, huge. Any other size can be set in pixel
 
 For really large size icons, checkout the [T-Shirts](https://www.redbubble.com/people/evoluteur/shop?artistUserName=evoluteur&collections=4052365&iaCode=all-departments) ;-)
 
-
 ## Installation
 
 The package can be installed via [npm](https://www.npmjs.com/package/react-crud-icons):
@@ -52,7 +51,10 @@ To run the tests ([Vitest](https://vitest.dev/) and [Testing Library](https://te
 npm test            # run once
 npm run test:watch  # re-run on changes
 npm run typecheck   # type-check the library and the tests
+npm run format      # format the code with Prettier
 ```
+
+See the [CHANGELOG](CHANGELOG.md) for what's new in each version.
 
 To run or rebuild the demo (built with [Vite](https://vite.dev/) into the `docs` folder):
 
@@ -99,13 +101,20 @@ The package is written in TypeScript and ships its own type definitions, so icon
 
 ```tsx
 import Icon, { keys, sizes, createIconSet } from "react-crud-icons";
-import type { IconName, IconProps, IconSize, IconTheme, IconSet } from "react-crud-icons";
+import type {
+  IconName,
+  IconProps,
+  IconSize,
+  IconTheme,
+  IconSet,
+} from "react-crud-icons";
 
 const name: IconName = "edit"; // "edti" would be a compile error
 ```
 
 ## Properties
 
+<!-- prettier-ignore -->
 | Prop      | Description              |
 |-----------|--------------------------|
 | name      | Possible values: "account", "account-add", "add", "add2", "alert", "apps", "archive", "arrow-left", "arrow-right", "bars", "bell", "browse", "calendar", "cards", "check", "chevron-down", "chevron-up", "clone", "close", "collapse", "comment", "comments", "compare", "copy", "dashboard", "delete", "documentation", "dots", "dots-v", "down", "download", "drag", "edit", "error", "expand", "export", "favorite", "favorite-outline", "filter", "grid", "help", "hide", "history", "home", "home-circle", "image", "import", "info", "json", "link", "list", "list-bulleted", "lock", "lock-open", "logout", "map-marker", "moon", "paperclip", "pie", "print", "refresh", "remove", "save", "search", "settings", "share", "show", "sort", "sort-asc", "sort-desc", "stats", "sun", "tag", "treemap", "undo", "up", "upload", "wand". |
@@ -139,7 +148,6 @@ const ref = useRef(null);
 />;
 ```
 
-
 ## Icon groups (toolbars)
 
 Wrap icons in an `IconGroup` to make an accessible toolbar with consistent spacing. Tab moves into and out of the group in one step, the arrow keys move between icons, and Home/End jump to the first and last icon.
@@ -150,16 +158,21 @@ import Icon, { IconGroup } from "react-crud-icons";
 <IconGroup label="Record actions" size="small" theme="dark">
   <Icon name="edit" tooltip="Edit" onClick={onEdit} />
   <Icon name="save" tooltip="Save" onClick={onSave} loading={saving} />
-  <Icon name="delete" tooltip="Delete" onClick={onDelete} disabled={!canDelete} />
+  <Icon
+    name="delete"
+    tooltip="Delete"
+    onClick={onDelete}
+    disabled={!canDelete}
+  />
 </IconGroup>;
 ```
 
-| Prop             | Description |
-|------------------|-------------|
-| label            | Accessible name of the toolbar (e.g. "Record actions"). |
-| orientation      | "horizontal" (default) or "vertical": layout and arrow-key direction. |
-| gap              | Space between icons: a number (pixels) or any CSS length (default 4px). Also settable with the `--crud-icon-group-gap` CSS variable. |
-| size, theme, tooltipPlacement | Defaults for the icons in the group (each icon can still override them). Vertical groups place tooltips on the right by default. |
+| Prop                          | Description                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| label                         | Accessible name of the toolbar (e.g. "Record actions").                                                                              |
+| orientation                   | "horizontal" (default) or "vertical": layout and arrow-key direction.                                                                |
+| gap                           | Space between icons: a number (pixels) or any CSS length (default 4px). Also settable with the `--crud-icon-group-gap` CSS variable. |
+| size, theme, tooltipPlacement | Defaults for the icons in the group (each icon can still override them). Vertical groups place tooltips on the right by default.     |
 
 Other HTML attributes and `ref` are passed to the toolbar `<div>`. Only clickable icons take part in keyboard navigation; other controls in the toolbar (such as an input) keep their normal behavior.
 
@@ -199,7 +212,12 @@ The default `Icon` includes all the built-in icons (about 20 KB minified). Each 
 
 ```jsx
 // icons.js
-import { createIconSet, iconEdit, iconSave, iconDelete } from "react-crud-icons";
+import {
+  createIconSet,
+  iconEdit,
+  iconSave,
+  iconDelete,
+} from "react-crud-icons";
 
 export const Icon = createIconSet({
   edit: iconEdit,
@@ -217,21 +235,21 @@ With three icons, the library adds about 3-4 KB minified to an app instead of 20
 
 Colors can be customized with CSS variables, set on the icons or on any parent element (for example `:root`). Each variable falls back to the theme's default when not set.
 
-| Variable                     | Description                                   |
-|------------------------------|-----------------------------------------------|
-| `--crud-icon-color`          | Icon color.                                   |
+| Variable                     | Description                                                               |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `--crud-icon-color`          | Icon color.                                                               |
 | `--crud-icon-hover-color`    | Icon color on hover and focus (defaults to `--crud-icon-color` when set). |
-| `--crud-icon-hover-bg`       | Background color on hover and focus.          |
-| `--crud-icon-disabled-color` | Icon color when disabled.                     |
-| `--crud-icon-focus-ring`     | Keyboard focus outline color.                 |
-| `--crud-icon-tooltip-color`  | Tooltip text color.                           |
-| `--crud-icon-tooltip-bg`     | Tooltip background color.                     |
-| `--crud-icon-radius`         | Corner radius of the hover background (default `50%`). |
-| `--crud-icon-active-color`   | Icon color when active.                       |
-| `--crud-icon-active-bg`      | Background color when active.                 |
-| `--crud-icon-badge-color`    | Badge text color.                             |
-| `--crud-icon-badge-bg`       | Badge background color.                       |
-| `--crud-icon-loading-color`  | Spinner ring color (defaults to the icon color). |
+| `--crud-icon-hover-bg`       | Background color on hover and focus.                                      |
+| `--crud-icon-disabled-color` | Icon color when disabled.                                                 |
+| `--crud-icon-focus-ring`     | Keyboard focus outline color.                                             |
+| `--crud-icon-tooltip-color`  | Tooltip text color.                                                       |
+| `--crud-icon-tooltip-bg`     | Tooltip background color.                                                 |
+| `--crud-icon-radius`         | Corner radius of the hover background (default `50%`).                    |
+| `--crud-icon-active-color`   | Icon color when active.                                                   |
+| `--crud-icon-active-bg`      | Background color when active.                                             |
+| `--crud-icon-badge-color`    | Badge text color.                                                         |
+| `--crud-icon-badge-bg`       | Badge background color.                                                   |
+| `--crud-icon-loading-color`  | Spinner ring color (defaults to the icon color).                          |
 
 ```css
 .toolbar {
@@ -252,7 +270,8 @@ Copyright (c) 2026 [Olivier Giulieri](https://evoluteur.github.io/).
 
 React-CRUD-Icons is Open Source with [MIT license](http://github.com/evoluteur/react-crud-icons/blob/master/LICENSE).
 
+If you find React-CRUD-Icons useful, you can support its development by [sponsoring me on GitHub](https://github.com/sponsors/evoluteur).
+
 To suggest a feature or report a bug: [https://github.com/evoluteur/react-crud-icons/issues](https://github.com/evoluteur/react-crud-icons/issues)
 
 Notes: React-CRUD-Icons was originally made for [Evolutility-UI-React](https://github.com/evoluteur/evolutility-ui-react).
-

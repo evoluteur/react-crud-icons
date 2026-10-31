@@ -16,7 +16,16 @@ const Footer = () => (
       </a>
       &nbsp; is made in California with <div className="heart">♥</div>
     </div>
-    <div></div>
+    <div>
+      <a
+        className="sponsor"
+        href="https://github.com/sponsors/evoluteur"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Sponsor me on GitHub
+      </a>
+    </div>
     <div>
       &copy; {pkg?.copyright?.substring(4, 9)}
       <a href="https://evoluteur.github.io/" target="og">

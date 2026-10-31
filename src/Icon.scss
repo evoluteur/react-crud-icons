@@ -113,7 +113,9 @@
     > .crud-icon-tooltip {
       opacity: 1;
       visibility: visible;
-      transition: opacity 0.3s linear 0.3s, visibility 0s linear 0.3s;
+      transition:
+        opacity 0.3s linear 0.3s,
+        visibility 0s linear 0.3s;
     }
   }
   &:where(button):hover:not(.disabled),

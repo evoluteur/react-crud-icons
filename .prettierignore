@@ -1,0 +1,8 @@
+# generated
+dist
+docs
+coverage
+node_modules
+package-lock.json
+demo/package-lock.json
+screenshots
