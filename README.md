@@ -4,7 +4,7 @@
 
 Check out [React-CRUD-Icons live demo](https://evoluteur.github.io/react-crud-icons/).
 
-### 67 SVG Icons
+### 78 SVG Icons
 
 A set of icons for CRUD applications... hand-picked among thousands at [Material Design Icons](https://materialdesignicons.com/).
 
@@ -100,7 +100,7 @@ const name: IconName = "edit"; // "edti" would be a compile error
 
 | Prop      | Description              |
 |-----------|--------------------------|
-| name      | Possible values: "account", "add", "add2", "alert", "apps", "arrow-left", "arrow-right", "bars", "browse", "calendar", "cards", "check", "chevron-down", "chevron-up", "clone", "close", "collapse", "comment", "comments", "compare", "copy", "dashboard", "delete", "documentation", "dots", "dots-v", "down", "download", "drag", "edit", "error", "expand", "export", "favorite", "filter", "help", "hide", "history", "home", "home-circle", "image", "import", "info", "json", "link", "list", "list-bulleted", "lock", "lock-open", "map-marker", "moon", "paperclip", "pie", "print", "remove", "save", "search", "settings", "show", "sort", "stats", "sun", "treemap", "undo", "up", "upload", "wand". |
+| name      | Possible values: "account", "account-add", "add", "add2", "alert", "apps", "archive", "arrow-left", "arrow-right", "bars", "bell", "browse", "calendar", "cards", "check", "chevron-down", "chevron-up", "clone", "close", "collapse", "comment", "comments", "compare", "copy", "dashboard", "delete", "documentation", "dots", "dots-v", "down", "download", "drag", "edit", "error", "expand", "export", "favorite", "favorite-outline", "filter", "grid", "help", "hide", "history", "home", "home-circle", "image", "import", "info", "json", "link", "list", "list-bulleted", "lock", "lock-open", "logout", "map-marker", "moon", "paperclip", "pie", "print", "refresh", "remove", "save", "search", "settings", "share", "show", "sort", "sort-asc", "sort-desc", "stats", "sun", "tag", "treemap", "undo", "up", "upload", "wand". |
 | path      | Custom SVG path data instead of a name (a string, or an array of strings for multi-shape icons). Clickable icons with a custom path need a `label` or `tooltip`. |
 | viewBox   | SVG viewBox for custom paths (default "0 0 24 24"). |
 | size      | Possible values: "tiny", "small", "medium", "large", "big", "huge", or a number for the icon size in pixels (10px of padding is added around it, so size={26} matches "medium"). With theme="none", a number sets the SVG width and height. |
