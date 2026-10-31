@@ -132,6 +132,29 @@ const ref = useRef(null);
 ```
 
 
+## Icon groups (toolbars)
+
+Wrap icons in an `IconGroup` to make an accessible toolbar with consistent spacing. Tab moves into and out of the group in one step, the arrow keys move between icons, and Home/End jump to the first and last icon.
+
+```jsx
+import Icon, { IconGroup } from "react-crud-icons";
+
+<IconGroup label="Record actions" size="small" theme="dark">
+  <Icon name="edit" tooltip="Edit" onClick={onEdit} />
+  <Icon name="save" tooltip="Save" onClick={onSave} loading={saving} />
+  <Icon name="delete" tooltip="Delete" onClick={onDelete} disabled={!canDelete} />
+</IconGroup>;
+```
+
+| Prop             | Description |
+|------------------|-------------|
+| label            | Accessible name of the toolbar (e.g. "Record actions"). |
+| orientation      | "horizontal" (default) or "vertical": layout and arrow-key direction. |
+| gap              | Space between icons: a number (pixels) or any CSS length (default 4px). Also settable with the `--crud-icon-group-gap` CSS variable. |
+| size, theme, tooltipPlacement | Defaults for the icons in the group (each icon can still override them). Vertical groups place tooltips on the right by default. |
+
+Other HTML attributes and `ref` are passed to the toolbar `<div>`. Only clickable icons take part in keyboard navigation; other controls in the toolbar (such as an input) keep their normal behavior.
+
 ## Custom icons
 
 Use any SVG path with the `path` prop. The built-in icons come from [Material Design Icons](https://pictogrammers.com/library/mdi/), so the [@mdi/js](https://www.npmjs.com/package/@mdi/js) package (7,000+ icons as path strings) matches their style:

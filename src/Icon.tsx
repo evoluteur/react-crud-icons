@@ -18,9 +18,20 @@
 
 */
 
-import { forwardRef } from "react";
+"use client";
+
+import {
+  createContext,
+  forwardRef,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
 import type {
+  FocusEvent,
   ForwardRefExoticComponent,
+  ReactNode,
   RefAttributes,
   CSSProperties,
   HTMLAttributes,
@@ -268,6 +279,15 @@ export const keys: IconName[] = /* @__PURE__ */ sortedNames(defaultIcons);
 const cx = (...classes: (string | false | null | undefined)[]) =>
   classes.filter(Boolean).join(" ");
 
+/** Defaults shared by the icons inside an IconGroup. */
+interface IconGroupDefaults {
+  size?: IconSize | number;
+  theme?: IconTheme;
+  tooltipPlacement?: TooltipPlacement;
+}
+
+const IconGroupContext = createContext<IconGroupDefaults | null>(null);
+
 /**
  * Create an Icon component for your own set of icons (name → SVG path).
  * Names are type-checked: <MyIcon name="..." /> only accepts names from the set.
@@ -284,10 +304,10 @@ export function createIconSet<N extends string>(
       name,
       path,
       viewBox = "0 0 24 24",
-      size = "medium",
-      theme = "light",
+      size: sizeProp,
+      theme: themeProp,
       tooltip,
-      tooltipPlacement = "bottom",
+      tooltipPlacement: tooltipPlacementProp,
       label,
       disabled = false,
       active,
@@ -300,6 +320,12 @@ export function createIconSet<N extends string>(
     },
     ref,
   ) {
+    // Defaults come from the enclosing IconGroup, if any
+    const group = useContext(IconGroupContext);
+    let size = sizeProp ?? group?.size ?? "medium";
+    const theme = themeProp ?? group?.theme ?? "light";
+    const tooltipPlacement =
+      tooltipPlacementProp ?? group?.tooltipPlacement ?? "bottom";
     const shape: IconPath | undefined =
       path ?? (name === undefined ? undefined : icons[name]);
     if (!shape) {
@@ -487,3 +513,162 @@ export function createIconSet<N extends string>(
 const Icon: IconSet<IconName> = /* @__PURE__ */ createIconSet(defaultIcons);
 
 export default Icon;
+
+/* ---------- IconGroup ---------- */
+
+export interface IconGroupProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "children">, IconGroupDefaults {
+  /** Accessible name of the toolbar (e.g. "Record actions") */
+  label?: string;
+  /** Layout and arrow-key direction (default "horizontal") */
+  orientation?: "horizontal" | "vertical";
+  /** Space between icons: a number (pixels) or any CSS length (default 4px) */
+  gap?: number | string;
+  /** Default size for the icons in the group */
+  size?: IconSize | number;
+  /** Default theme for the icons in the group */
+  theme?: IconTheme;
+  /** Default tooltip placement (default "bottom", or "right" when vertical) */
+  tooltipPlacement?: TooltipPlacement;
+  children?: ReactNode;
+}
+
+// Focusable icons: clickable icons are buttons, raw clickable SVGs have role="button"
+const GROUP_ITEMS = 'button.crud-icon, svg[role="button"]';
+
+/**
+ * A toolbar of icons with consistent spacing and keyboard navigation:
+ * Tab enters and leaves the group, arrow keys move between icons, Home/End jump to the ends.
+ */
+export const IconGroup = forwardRef<HTMLDivElement, IconGroupProps>(
+  function IconGroup(
+    {
+      label,
+      orientation = "horizontal",
+      gap,
+      size,
+      theme,
+      tooltipPlacement,
+      className,
+      style,
+      children,
+      onKeyDown,
+      onFocus,
+      ...rest
+    },
+    ref,
+  ) {
+    const groupRef = useRef<HTMLDivElement | null>(null);
+    // The icon that receives focus when tabbing into the group
+    const currentRef = useRef<Element | null>(null);
+    const vertical = orientation === "vertical";
+
+    const setRefs = useCallback(
+      (el: HTMLDivElement | null) => {
+        groupRef.current = el;
+        if (typeof ref === "function") ref(el);
+        else if (ref) ref.current = el;
+      },
+      [ref],
+    );
+
+    const getItems = () =>
+      Array.from(
+        groupRef.current?.querySelectorAll<HTMLElement | SVGElement>(
+          GROUP_ITEMS,
+        ) ?? [],
+      );
+
+    // Roving tabindex: only one icon in the group is in the tab order
+    const updateTabStops = (current?: Element | null) => {
+      const items = getItems();
+      if (current && items.includes(current as HTMLElement)) {
+        currentRef.current = current;
+      } else if (
+        !currentRef.current ||
+        !items.includes(currentRef.current as HTMLElement)
+      ) {
+        currentRef.current = items[0] ?? null;
+      }
+      items.forEach((item) =>
+        item.setAttribute("tabindex", item === currentRef.current ? "0" : "-1"),
+      );
+    };
+
+    useEffect(() => {
+      const el = groupRef.current;
+      if (!el) return;
+      updateTabStops();
+      // keep tab stops right when icons are added or removed
+      const observer = new MutationObserver(() => updateTabStops());
+      observer.observe(el, { childList: true, subtree: true });
+      return () => observer.disconnect();
+    }, []);
+
+    const handleFocus = (evt: FocusEvent<HTMLDivElement>) => {
+      onFocus?.(evt);
+      updateTabStops(evt.target);
+    };
+
+    const handleKeyDown = (evt: KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(evt);
+      if (evt.defaultPrevented) return;
+      const items = getItems();
+      const index = items.indexOf(evt.target as HTMLElement);
+      if (index < 0) return; // not on an icon (e.g. an input in the toolbar)
+      const rtl =
+        !vertical && getComputedStyle(evt.currentTarget).direction === "rtl";
+      const keys = vertical
+        ? { prev: "ArrowUp", next: "ArrowDown" }
+        : rtl
+          ? { prev: "ArrowRight", next: "ArrowLeft" }
+          : { prev: "ArrowLeft", next: "ArrowRight" };
+      let target: number;
+      if (evt.key === keys.next) target = (index + 1) % items.length;
+      else if (evt.key === keys.prev)
+        target = (index - 1 + items.length) % items.length;
+      else if (evt.key === "Home") target = 0;
+      else if (evt.key === "End") target = items.length - 1;
+      else return;
+      evt.preventDefault();
+      updateTabStops(items[target]);
+      items[target].focus();
+    };
+
+    const defaults: IconGroupDefaults = {
+      size,
+      theme,
+      tooltipPlacement: tooltipPlacement ?? (vertical ? "right" : undefined),
+    };
+
+    return (
+      <div
+        role="toolbar"
+        aria-label={label}
+        aria-orientation={orientation}
+        {...rest}
+        ref={setRefs}
+        className={cx(
+          "crud-icon-group",
+          vertical && "crud-icon-group-vertical",
+          className,
+        )}
+        style={
+          gap === undefined
+            ? style
+            : ({
+                "--crud-icon-group-gap":
+                  typeof gap === "number" ? gap + "px" : gap,
+                ...style,
+              } as CSSProperties)
+        }
+        onFocus={handleFocus}
+        onKeyDown={handleKeyDown}
+      >
+        <IconGroupContext.Provider value={defaults}>
+          {children}
+        </IconGroupContext.Provider>
+      </div>
+    );
+  },
+);

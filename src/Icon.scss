@@ -235,6 +235,17 @@
   }
 }
 
+// IconGroup (toolbar)
+.crud-icon-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--crud-icon-group-gap, 4px);
+  &.crud-icon-group-vertical {
+    flex-direction: column;
+  }
+}
+
 @keyframes crud-icon-spin {
   to {
     transform: rotate(360deg);
