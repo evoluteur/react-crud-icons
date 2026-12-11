@@ -95,7 +95,7 @@ const ExampleComponent = () => (
 
 Notes:
 
-- Icons with an "onClick" property render as `<button>` elements: they take focus on tab and respond to Enter and Space. Disabled icons stay focusable (using `aria-disabled`) so their tooltip remains readable.
+- Icons with `onClick` render as native `<button>` elements with a styled theme, or as focusable `<svg role="button">` elements with `theme="none"`. Both respond to Enter and Space. Disabled icons stay focusable and report `aria-disabled` without activating.
 - Screen readers announce the `label` (or the `tooltip`). Icons with neither a label, a tooltip, nor an onClick are treated as decorative and hidden from screen readers.
 - The component uses inline SVG for faster display.
 - The package ships both ES module and CommonJS builds. The CSS can also be imported as `react-crud-icons/css`.
@@ -128,14 +128,14 @@ const name: IconName = "edit"; // "edti" would be a compile error
 | size      | Possible values: "tiny", "small", "medium", "large", "big", "huge", or a number for the icon size in pixels (10px of padding is added around it, so size={26} matches "medium"). With theme="none", a number sets the SVG width and height. |
 | theme     | Possible values: "light", "dark", "auto" (follows the system light/dark setting). Use theme="none" to display raw SVG without the CSS classes and hover effect.|
 | color     | Icon color (any CSS color). Sets the `--crud-icon-color` CSS variable (or the SVG fill when theme="none"). |
-| tooltip   | Tooltip text shown on hover and keyboard focus (also used as the accessible label). |
+| tooltip   | Tooltip text shown on hover and keyboard focus with a styled theme. Also used as the accessible label when no `label` is provided, including with `theme="none"`. |
 | tooltipPlacement | Tooltip position: "bottom" (default), "top", "left", or "right". |
 | label     | Accessible label for screen readers. Defaults to the tooltip, then to the icon name for clickable icons. |
 | disabled  | Disable click event (icon in grey). The icon stays focusable so its tooltip remains readable. |
 | active    | Toggled-on state (e.g. favorite, lock): the icon is highlighted. Clickable icons also report it to screen readers (aria-pressed). |
 | badge     | Small count bubble on the corner (number or short text, e.g. 3 or "new"). Numbers above 99 show as "99+". The badge is included in the accessible label. |
 | loading   | Busy state: dims the icon, shows a spinner ring, and ignores clicks (e.g. while saving). |
-| onClick   | Callback function triggered when the icon is clicked (or activated with Enter or Space). Clickable icons render as buttons with a hover effect; icons without onClick have no hover effect. |
+| onClick   | Callback invoked on click or Enter/Space activation. Only clickable icons with a styled theme get a hover effect. |
 | className | Additional CSS class name. |
 
 Any other standard HTML attribute (`style`, `title`, `tabIndex`, `aria-*`, `data-*`, `onMouseEnter`, `onFocus`, etc.) is passed through to the rendered element. A `ref` points to that element: a `<button>` for clickable icons, an `<i>` for static icons, or the `<svg>` when theme="none".
