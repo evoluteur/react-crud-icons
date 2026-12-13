@@ -301,7 +301,21 @@ describe("states", () => {
     const btn = screen.getByRole("button", { name: "Save" });
     expect(btn).toHaveClass("loading");
     expect(btn).toHaveAttribute("aria-busy", "true");
+    expect(btn).toHaveAttribute("aria-disabled", "true");
     await user.click(btn);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("exposes a loading raw SVG button as unavailable", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <Icon name="save" tooltip="Save" theme="none" loading onClick={onClick} />,
+    );
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });
 });

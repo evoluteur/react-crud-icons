@@ -534,7 +534,7 @@ export function createIconSet<N extends string>(
                 role: "button",
                 tabIndex: rest.tabIndex ?? 0,
                 "aria-label": ariaLabel,
-                "aria-disabled": disabled || undefined,
+                "aria-disabled": inactive || undefined,
                 ...stateProps,
                 onClick: activate,
                 onKeyDown: (evt: KeyboardEvent<SVGSVGElement>) => {
@@ -610,7 +610,7 @@ export function createIconSet<N extends string>(
           id={id}
           className={css}
           aria-label={ariaLabel}
-          aria-disabled={disabled || undefined}
+          aria-disabled={inactive || undefined}
           {...stateProps}
           onClick={(evt) => {
             if (!inactive) onClick(evt);
